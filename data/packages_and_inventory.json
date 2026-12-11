@@ -1,0 +1,46 @@
+{
+  "packages": [
+    {
+      "id": "gold",
+      "price": 25000,
+      "included": {
+        "vip_passes": 8,
+        "booth": "10x10",
+        "app_splash_logo": 1,
+        "push_notifications": 1
+      },
+      "options": [
+        {
+          "id": "vip_extra",
+          "unit_cost": 0,
+          "self_approval_max": 4,
+          "available": 12
+        },
+        {
+          "id": "featured_push_swap",
+          "unit_cost": 0,
+          "available": 2
+        },
+        {
+          "id": "stage_mention",
+          "unit_cost": 0,
+          "available": 1,
+          "approvers": [
+            "rachel",
+            "samira"
+          ]
+        }
+      ]
+    }
+  ],
+  "inventory_origin": "V3 synthetic availability; entitlements and authority from V2",
+  "travel": {
+    "domestic_cap": 1500,
+    "options": [
+      "airfare",
+      "hotel",
+      "transport"
+    ],
+    "international_exception": true
+  }
+}

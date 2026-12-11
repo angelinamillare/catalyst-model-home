@@ -1,0 +1,240 @@
+{
+  "as_of": "2027-04-22",
+  "work_items": [
+    {
+      "id": "APP-104",
+      "title": "Android login redirect",
+      "owner_id": "andre",
+      "category_id": "cat_app",
+      "type": "bug",
+      "priority": "critical",
+      "status": "open",
+      "due_date": "2027-05-06",
+      "blocks": [
+        "ms_submission"
+      ],
+      "request_id": "req_qa_rush",
+      "source_ids": [
+        "slack_android_bug"
+      ],
+      "options": [
+        {
+          "id": "internal",
+          "start": "2027-04-29",
+          "resolution_days": 5,
+          "testing_days": 2,
+          "cost": 0,
+          "origin": "synthetic estimate"
+        },
+        {
+          "id": "contractor",
+          "start": "2027-04-29",
+          "resolution_days": 2,
+          "testing_days": 1,
+          "cost": 3500,
+          "origin": "quote for fix and verification; start and separate regression are synthetic"
+        }
+      ]
+    },
+    {
+      "id": "APP-105",
+      "title": "Push notification delivery testing",
+      "owner_id": "andre",
+      "category_id": "cat_app",
+      "type": "bug",
+      "priority": "high",
+      "status": "open",
+      "due_date": "2027-05-06",
+      "blocks": [
+        "ms_submission"
+      ],
+      "origin": "synthetic",
+      "options": [
+        {
+          "id": "internal",
+          "start": "2027-04-29",
+          "resolution_days": 2,
+          "testing_days": 1,
+          "cost": 0
+        },
+        {
+          "id": "contractor",
+          "start": "2027-04-29",
+          "resolution_days": 1,
+          "testing_days": 1,
+          "cost": 800
+        }
+      ]
+    },
+    {
+      "id": "APP-106",
+      "title": "Speaker profile image cropping",
+      "owner_id": "andre",
+      "category_id": "cat_app",
+      "type": "bug",
+      "priority": "low",
+      "status": "open",
+      "due_date": "2027-05-08",
+      "blocks": [],
+      "origin": "synthetic",
+      "options": [
+        {
+          "id": "internal",
+          "start": "2027-04-29",
+          "resolution_days": 1,
+          "testing_days": 0,
+          "cost": 0
+        }
+      ]
+    },
+    {
+      "id": "SPK-101",
+      "title": "Three missing keynote biographies",
+      "owner_id": "tessa",
+      "category_id": "cat_speakers",
+      "type": "deliverable",
+      "priority": "high",
+      "status": "waiting",
+      "due_date": "2027-05-04",
+      "blocks": [
+        "ms_feed"
+      ],
+      "visible_to": [
+        "andre"
+      ],
+      "quantity_missing": 3,
+      "source_ids": [
+        "slack_av_deadline"
+      ],
+      "options": [
+        {
+          "id": "standard",
+          "start": "2027-04-29",
+          "resolution_days": 4,
+          "testing_days": 0,
+          "cost": 0
+        },
+        {
+          "id": "extra_staff",
+          "start": "2027-04-29",
+          "resolution_days": 2,
+          "testing_days": 0,
+          "cost": 0,
+          "requires": "additional staff availability"
+        }
+      ],
+      "options_origin": "synthetic"
+    },
+    {
+      "id": "AV-101",
+      "title": "Livestream vendor hold",
+      "owner_id": "rachel",
+      "category_id": "cat_av",
+      "type": "decision",
+      "priority": "critical",
+      "status": "pending",
+      "due_date": "2027-04-23",
+      "request_id": "req_livestream",
+      "origin": "V2 issue; standardized status and dates synthetic except AV hold and overflow lock"
+    },
+    {
+      "id": "AV-102",
+      "title": "Overflow lounge",
+      "owner_id": "rachel",
+      "category_id": "cat_av",
+      "type": "decision",
+      "priority": "medium",
+      "status": "pending",
+      "due_date": "2027-05-10",
+      "request_id": "req_overflow",
+      "origin": "V2 issue; standardized status and dates synthetic except AV hold and overflow lock"
+    },
+    {
+      "id": "MKT-101",
+      "title": "Final registration campaign",
+      "owner_id": "samira",
+      "category_id": "cat_marketing",
+      "type": "decision",
+      "priority": "high",
+      "status": "pending",
+      "due_date": "2027-04-28",
+      "request_id": "req_paid_ads",
+      "origin": "V2 issue; standardized status and dates synthetic except AV hold and overflow lock"
+    },
+    {
+      "id": "SPK-102",
+      "title": "International keynote flight",
+      "owner_id": "tessa",
+      "category_id": "cat_speakers",
+      "type": "decision",
+      "priority": "high",
+      "status": "pending",
+      "due_date": "2027-05-04",
+      "request_id": "req_intl_flight",
+      "origin": "V2 issue; standardized status and dates synthetic except AV hold and overflow lock"
+    },
+    {
+      "id": "PTR-101",
+      "title": "Gold sponsor concession",
+      "owner_id": "chloe",
+      "category_id": "cat_sponsors",
+      "type": "negotiation",
+      "priority": "medium",
+      "status": "pending",
+      "due_date": "2027-04-28",
+      "request_id": null,
+      "origin": "V2 issue; standardized status and dates synthetic except AV hold and overflow lock"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "ms_av",
+      "title": "AV decision",
+      "date": "2027-04-23",
+      "depends_on": [
+        "AV-101"
+      ]
+    },
+    {
+      "id": "ms_feed",
+      "title": "Final speaker assets",
+      "date": "2027-05-04",
+      "depends_on": [
+        "SPK-101"
+      ]
+    },
+    {
+      "id": "ms_submission",
+      "title": "App submission",
+      "date": "2027-05-06",
+      "depends_on": [
+        "APP-104",
+        "APP-105",
+        "ms_feed"
+      ]
+    },
+    {
+      "id": "ms_release",
+      "title": "App live",
+      "date": "2027-05-08",
+      "depends_on": [
+        "ms_submission"
+      ]
+    },
+    {
+      "id": "ms_catering",
+      "title": "Catering lock",
+      "date": "2027-05-10",
+      "depends_on": []
+    },
+    {
+      "id": "ms_event",
+      "title": "Doors open",
+      "date": "2027-05-13",
+      "depends_on": [
+        "ms_release",
+        "ms_catering"
+      ]
+    }
+  ]
+}

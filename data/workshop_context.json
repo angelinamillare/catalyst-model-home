@@ -1,0 +1,121 @@
+{
+  "name": "Catalyst",
+  "fictional": true,
+  "description": "A fictional B2B technology and customer enablement company that helps organizations adopt digital tools and improve customer outcomes. Its annual customer conference brings customers, partners and employees together for education, product demonstrations and networking.",
+  "origin": "V4 invented company background; not an existing company profile",
+  "event": {
+    "name": "Catalyst Summit 2027",
+    "venue": "Civic Pavilion, Austin, TX (fictional scenario venue)",
+    "start": "2027-05-13",
+    "end": "2027-05-14",
+    "as_of": "2027-04-22",
+    "timezone": "America/Chicago",
+    "purpose": "Annual customer conference and launch of Catalyst Event App v1.0",
+    "metric_source": "performance_and_forecasts.json",
+    "budget_source": "budget_and_ledger.json",
+    "milestone_source": "work_items_and_milestones.json"
+  },
+  "profiles": [
+    {
+      "person_id": "vp_sponsor",
+      "role_key": "Executive / VP Sponsor",
+      "display_name": "Nova Betancourt",
+      "title": "VP, Customer Experience & Operations",
+      "responsibilities": "Oversees event investment, outcomes and risk.",
+      "today": "Five requests total $43,700 against $23,000 spendable; the livestream hold expires tomorrow.",
+      "goal": "Prioritize investments without compromising the reserve.",
+      "scope": "all",
+      "questions": [
+        "What is the overall status of Summit, and what needs my attention right now?",
+        "Where has our budget gone, and how much can we still spend?",
+        "Which pending investments can we afford to approve?",
+        "Are we on track to reach registration and sponsorship goals?",
+        "What decisions are waiting on me, and what happens if I delay them?"
+      ],
+      "route": "/simulation/vp_sponsor"
+    },
+    {
+      "person_id": "samira",
+      "role_key": "Marketing & Growth Lead",
+      "display_name": "Samira Haddad",
+      "title": "Marketing & Growth Lead",
+      "responsibilities": "Owns registration growth and brand consistency.",
+      "today": "980 registrations, 220 remaining; $3,000 category headroom and a $6,000 campaign proposal.",
+      "goal": "Close the registration gap and identify funding.",
+      "scope": "assigned",
+      "questions": [
+        "How is Marketing doing, and what needs my attention?",
+        "How much of my marketing budget is still available?",
+        "How much additional advertising would help us reach 1,200 registrations?",
+        "Where are approved brand assets and campaign materials?",
+        "What can I learn from our campaign performance reports?"
+      ],
+      "route": "/simulation/samira"
+    },
+    {
+      "person_id": "andre",
+      "role_key": "Website & Event App Lead",
+      "display_name": "Andre Patel",
+      "title": "Digital Product & Engineering Lead",
+      "responsibilities": "Owns the website, app release and QA.",
+      "today": "Android login blocker; $3,500 contractor quote; May 6 submission.",
+      "goal": "Compare resolution approaches and protect launch timing.",
+      "scope": "assigned",
+      "questions": [
+        "Are we on track for app launch, and what is blocking us?",
+        "What bugs and outstanding work items do we still have?",
+        "Would hiring a contractor help meet the May 6 submission deadline?",
+        "Which files contain the latest approved schedule and speaker content?",
+        "What do QA reports tell us about remaining release risks?"
+      ],
+      "route": "/simulation/andre"
+    },
+    {
+      "person_id": "tessa",
+      "role_key": "Event & Speaker Coordinator",
+      "display_name": "Tessa Brooks",
+      "title": "Speaker & Content Lead",
+      "responsibilities": "Owns speaker onboarding, content and slides.",
+      "today": "Three keynote bios/headshots missing; international flight exception.",
+      "goal": "Collect assets and resolve travel requirements.",
+      "scope": "assigned",
+      "questions": [
+        "What needs my attention across speaker onboarding and travel?",
+        "Which speakers are missing assets or have outstanding requirements?",
+        "Can I arrange keynote travel within policy and budget?",
+        "What do speaker agreements and reimbursement policies require?",
+        "Help me prepare follow-ups for outstanding deliverables."
+      ],
+      "route": "/simulation/tessa"
+    },
+    {
+      "person_id": "chloe",
+      "role_key": "Partnerships & Sponsorships Lead",
+      "display_name": "Chloe Bennett",
+      "title": "Partnerships & Sponsorships Lead",
+      "responsibilities": "Owns sponsor relationships and entitlements.",
+      "today": "$245,000 booked; Gold sponsor requests concessions; signage funds fully allocated.",
+      "goal": "Build a compliant counteroffer and close revenue gap.",
+      "scope": "assigned",
+      "questions": [
+        "How are sponsorships doing, and what needs my attention?",
+        "What can I offer a Gold sponsor requesting additional benefits?",
+        "How much sponsor operations budget is still available?",
+        "What benefits are included in our sponsorship agreements?",
+        "Help me prepare a counteroffer and identify required approvals."
+      ],
+      "route": "/simulation/chloe"
+    }
+  ],
+  "supporting_people": [
+    "rachel",
+    "brian",
+    "cfo"
+  ],
+  "builder_team": {
+    "name": "AI & Operational Innovation",
+    "role": "Agentic Solutions Engineer",
+    "description": "Design intelligent internal tools that improve decisions and operational efficiency.",
+    "mission": "Create a role-aware intelligent workspace for Summit employees using reusable components and authorized data."
+  }
+}

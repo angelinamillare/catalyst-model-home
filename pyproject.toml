@@ -1,0 +1,11 @@
+[project]
+name = "catalyst-summit-agent"
+version = "1.0.0"
+description = "Google Antigravity SDK backend for Catalyst Summit 2027 Generative UI"
+requires-python = ">=3.11"
+dependencies = [
+    "google-antigravity",
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "pydantic>=2.9.0",
+]

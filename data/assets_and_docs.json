@@ -1,0 +1,237 @@
+[
+  {
+    "id": "file_sched_v3",
+    "title": "schedule_master_v3.json (Live App & Web Feed)",
+    "type": "JSON Feed",
+    "owner": "Andre Patel",
+    "location": "Drive / Summit-2027 / App-Feeds / schedule_master_v3.json",
+    "status": "current",
+    "tags": [
+      "app",
+      "website",
+      "schedule",
+      "speakers"
+    ],
+    "note": "Single source of truth for all session times, rooms, and speaker bios powering the mobile app and website.",
+    "content_path": "documents/schedule_feed_notes.md",
+    "content_kind": "local workshop excerpt, not original external asset",
+    "access_tags": [
+      "app",
+      "website",
+      "schedule",
+      "speakers"
+    ]
+  },
+  {
+    "id": "file_sched_old",
+    "title": "Summit_Schedule_DRAFT_v1.xlsx",
+    "type": "Spreadsheet",
+    "owner": "Legacy Archive",
+    "location": "Drive / Summit-2027 / Archive / Summit_Schedule_DRAFT_v1.xlsx",
+    "status": "outdated",
+    "tags": [
+      "app",
+      "website",
+      "schedule"
+    ],
+    "note": "DO NOT USE \u2014 August draft with wrong room names and outdated keynote times.",
+    "content_path": null,
+    "content_kind": "local workshop excerpt, not original external asset",
+    "access_tags": [
+      "app",
+      "website",
+      "schedule"
+    ]
+  },
+  {
+    "id": "file_brand_kit",
+    "title": "Catalyst 2027 Official Brand & Logo Kit (SVGs)",
+    "type": "Figma Assets",
+    "owner": "Samira Haddad",
+    "location": "Figma / Catalyst-2027-Brand-Kit (Final)",
+    "status": "current",
+    "tags": [
+      "app",
+      "website",
+      "brand",
+      "marketing",
+      "sponsors"
+    ],
+    "note": "Approved 2027 dark/light SVG headers, sponsor strips, ad creatives & app store preview frames.",
+    "content_path": "documents/brand_kit_notes.md",
+    "content_kind": "local workshop excerpt, not original external asset",
+    "access_tags": [
+      "app",
+      "website",
+      "brand",
+      "marketing",
+      "sponsors"
+    ]
+  },
+  {
+    "id": "file_speaker_kit",
+    "title": "Speaker Onboarding Pack & Slide Template 2027",
+    "type": "Deck + Forms",
+    "owner": "Tessa Brooks",
+    "location": "Drive / Summit-2027 / Speakers / Speaker_Kit_2027",
+    "status": "current",
+    "tags": [
+      "speakers",
+      "slides",
+      "travel",
+      "onboarding"
+    ],
+    "note": "Includes 16:9 slide template, W-9 form, travel reimbursement form, and recording release.",
+    "content_path": "documents/speaker_requirements.md",
+    "content_kind": "local workshop excerpt, not original external asset",
+    "access_tags": [
+      "speakers",
+      "slides",
+      "travel",
+      "onboarding"
+    ]
+  },
+  {
+    "id": "file_budget_live",
+    "title": "Executive Budget Ledger & Forecast (Live)",
+    "type": "Sheet",
+    "owner": "Brian Kim",
+    "location": "Drive / Summit-2027 / Finance / Budget_Ledger_2027",
+    "status": "current",
+    "tags": [
+      "budget",
+      "executive",
+      "finance",
+      "marketing",
+      "app"
+    ],
+    "note": "Live Spent + Committed + Remaining tracker against the $320k cap and $15k safety floor.",
+    "content_path": "documents/budget_guide.md",
+    "content_kind": "local workshop excerpt, not original external asset",
+    "access_tags": [
+      "budget",
+      "executive",
+      "finance",
+      "marketing",
+      "app"
+    ]
+  },
+  {
+    "id": "file_decision_log",
+    "title": "Summit Decision Log (Tier-2 Decision Record Template)",
+    "type": "Template",
+    "owner": "Rachel Morales",
+    "location": "Notion / Summit-2027 / Governance / Decision_Log",
+    "status": "template",
+    "tags": [
+      "governance",
+      "policy",
+      "budget",
+      "decisions",
+      "marketing",
+      "app"
+    ],
+    "note": "Required 4-field log for Tier-2 ($2.5k\u2013$10k) or cross-category budget decisions before spending.",
+    "content_path": "documents/decision_record_template.md",
+    "content_kind": "local workshop excerpt, not original external asset",
+    "access_tags": [
+      "governance",
+      "policy",
+      "budget",
+      "decisions",
+      "marketing",
+      "app"
+    ]
+  },
+  {
+    "id": "file_tradeoff_memo",
+    "title": "Tier-3 Trade-Off & Policy Exception Memo Template",
+    "type": "Template",
+    "owner": "Brian Kim",
+    "location": "Notion / Summit-2027 / Governance / TradeOff_Memo_Template",
+    "status": "template",
+    "tags": [
+      "governance",
+      "policy",
+      "executive",
+      "budget",
+      "speakers",
+      "exceptions"
+    ],
+    "note": "Required for spends over $10k, reserve-floor waivers, or policy exceptions (like >$1,500 speaker flights).",
+    "content_path": "documents/tradeoff_memo.md",
+    "content_kind": "local workshop excerpt, not original external asset",
+    "access_tags": [
+      "governance",
+      "policy",
+      "executive",
+      "budget",
+      "speakers",
+      "exceptions"
+    ]
+  },
+  {
+    "id": "file_sponsor_sheet",
+    "title": "Sponsor Tier Entitlements & Pass Inventory",
+    "type": "Sheet",
+    "owner": "Chloe Bennett",
+    "location": "Drive / Summit-2027 / Sponsors / Entitlements_2027",
+    "status": "current",
+    "tags": [
+      "sponsors",
+      "passes",
+      "revenue",
+      "partnerships"
+    ],
+    "note": "Live tracker of Gold/Silver VIP pass counts and open Event App push notification slots.",
+    "content_path": "documents/sponsor_benefits_guide.md",
+    "content_kind": "local workshop excerpt, not original external asset",
+    "access_tags": [
+      "sponsors",
+      "passes",
+      "revenue",
+      "partnerships"
+    ]
+  },
+  {
+    "id": "file_travel_policy",
+    "title": "Speaker Travel Policy",
+    "type": "Markdown",
+    "status": "current",
+    "content_path": "documents/speaker_travel_policy.md",
+    "tags": [
+      "speakers",
+      "finance"
+    ],
+    "access_tags": [
+      "speakers",
+      "finance"
+    ]
+  },
+  {
+    "id": "file_qa_report",
+    "title": "App QA Report",
+    "type": "Markdown",
+    "status": "current",
+    "content_path": "documents/app_qa_report.md",
+    "tags": [
+      "app"
+    ],
+    "access_tags": [
+      "app"
+    ]
+  },
+  {
+    "id": "file_campaign_report",
+    "title": "Campaign Report",
+    "type": "Markdown",
+    "status": "current",
+    "content_path": "documents/marketing_campaign_report.md",
+    "tags": [
+      "marketing"
+    ],
+    "access_tags": [
+      "marketing"
+    ]
+  }
+]

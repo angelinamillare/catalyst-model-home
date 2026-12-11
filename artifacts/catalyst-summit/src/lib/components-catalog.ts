@@ -1,0 +1,25 @@
+export type Spec = { num: string; name: string; id: string; inputs: string; controls: string; behavior: string; reuse: string; designOnly?: boolean };
+export type Group = { key: string; title: string; range: string; blurb: string; items: Spec[] };
+
+export const catalog: Group[] = [
+  { key: 'understand', title: 'Understand', range: '01–03', blurb: 'Read the situation: status, pace and where money sits.', items: [
+    { num: '01', name: 'Status & Attention', id: 'StatusAttention', inputs: 'Work items, metrics, requests, rules.', controls: 'Filter severity, scope, open linked item.', behavior: 'Derive alerts, deduplicate, distinguish my approvals from FYI.', reuse: 'Executive risks; app blockers; speaker assets.' },
+    { num: '02', name: 'Performance Monitor', id: 'PerformanceMonitor', inputs: 'Metric IDs, observations, targets.', controls: 'Metric and date filters.', behavior: 'Current/target, gap, pace; no invented history.', reuse: 'Registrations; sponsorship; readiness.' },
+    { num: '03', name: 'Allocation Explorer', id: 'AllocationExplorer', inputs: 'Category IDs, ledger.', controls: 'Authorized category selector, drilldown.', behavior: 'Budget minus spent minus committed; reserve floor.', reuse: 'Executive budget; marketing; speaker travel.' },
+  ]},
+  { key: 'decide', title: 'Explore & Decide', range: '04–08', blurb: 'Model trade-offs, forecast outcomes and route for approval.', items: [
+    { num: '04', name: 'Scenario Builder', id: 'ScenarioBuilder', inputs: 'Request IDs, category balances.', controls: 'Select requests, edit proposed amounts, compare scenarios.', behavior: 'Sum, category deficits, transfers, project headroom.', reuse: 'AV investments; marketing proposals; staffing.' },
+    { num: '05', name: 'Outcome Forecaster', id: 'OutcomeForecaster', inputs: 'Metric ID, baseline, CPA, assumptions, category.', controls: 'Incremental spend, CPA, other registrations.', behavior: 'floor(spend/CPA)+baseline+other; gap; transfer.', reuse: 'Registrations; sponsor leads; attendance.' },
+    { num: '06', name: 'Package Configurator', id: 'PackageConfigurator', inputs: 'Package ID, options, inventory, policies.', controls: 'Quantity steppers, toggles, substitutions.', behavior: 'Included vs extra quantities, cost, inventory, approvals.', reuse: 'Sponsor offer; travel; service bundle.' },
+    { num: '07', name: 'Schedule Planner', id: 'SchedulePlanner', inputs: 'Work item ID, options, milestone, category.', controls: 'Date picker, cost, duration, testing inputs; select alternative.', behavior: 'Completion = start + resolution + testing calendar days; days saved; deadline buffer.', reuse: 'Bug fix; creative production; speaker onboarding.' },
+    { num: '08', name: 'Governance Pathway', id: 'GovernancePathway', inputs: 'Proposal, rules, approver IDs, documentation.', controls: 'Review evidence, explore compliant alternatives, prepare request.', behavior: 'Highest applicable tier, independent sponsor rules, outstanding approvers.', reuse: 'Spend; travel; sponsor concessions.' },
+  ]},
+  { key: 'execute', title: 'Execute', range: '09–13', blurb: 'Track work, find sources and people, and draft the next action.', items: [
+    { num: '09', name: 'Workflow Tracker', id: 'WorkflowTracker', inputs: 'Work item IDs, status, owner, due date.', controls: 'Search, filter, select, open planner; status change only if authorized.', behavior: 'Counts by priority/status; dependencies.', reuse: 'Bugs; speaker deliverables; marketing tasks.' },
+    { num: '10', name: 'Resource Explorer', id: 'ResourceExplorer', inputs: 'File IDs, access tags, content paths.', controls: 'Search, filter, select multiple, preview, chat.', behavior: 'Exclude unauthorized, flag outdated, distinguish metadata-only.', reuse: 'Brand kit; app feed; speaker policy.' },
+    { num: '11', name: 'Document Workspace', id: 'DocumentWorkspace', inputs: 'Selected file IDs, authorized content, conversation.', controls: 'Switch source, ask follow-up, navigate citation.', behavior: 'Retrieve actual passages; cite file and section; no fabricated page numbers.', reuse: 'Travel policy; QA report; sponsor guide.' },
+    { num: '12', name: 'People Finder', id: 'PeopleFinder', inputs: 'Authorized contact IDs, optional search query, department/category filter and approval filter.', controls: 'Search, department and approval-authority dropdowns, expandable employee rows, copy email/Slack.', behavior: 'Compact directory layout; show ownership, approval authority, co-approvers, and explicit missing contact details locally.', reuse: 'Finance; technical owners; speaker contacts.' },
+    { num: '13', name: 'Action Composer', id: 'ActionComposer', inputs: 'Scenario snapshot, template, recipient IDs.', controls: 'Edit recipient, subject, body, template; copy/save draft.', behavior: 'Populate exact selected values and required fields; no real send.', reuse: 'Decision record; sponsor counteroffer; speaker follow-up.' },
+  ]},
+];
+export const previewSrc = (num: string) => `${import.meta.env.BASE_URL}preview/${num}.png`;

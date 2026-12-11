@@ -1,0 +1,113 @@
+[
+  {
+    "id": "rachel",
+    "name": "Rachel Morales",
+    "role": "Event Director",
+    "handle": "@rachel.m",
+    "email": "rachel.morales@catalyst.example",
+    "channel": "#summit-exec-updates",
+    "authority": "Approves Tier 1 (<$2.5k) solo; co-approves Tier 2 & Tier 3; owns stage & AV",
+    "owns": "Overall event budget, AV vendor, venue lock, executive escalations, stage mentions",
+    "best_way_to_reach": "Slack DM for urgent sign-offs; reviews before 10 AM & 4 PM daily",
+    "category_ids": [
+      "cat_venue",
+      "cat_av"
+    ],
+    "scope": "all"
+  },
+  {
+    "id": "brian",
+    "name": "Brian Kim",
+    "role": "Finance Partner",
+    "handle": "@brian.k",
+    "email": "brian.kim@catalyst.example",
+    "channel": "#summit-budget",
+    "authority": "Required Finance co-approver for Tier 2 and Tier 3; reserve moves and travel exceptions",
+    "owns": "Budget ledger, contingency reserve tracking, vendor POs, speaker travel payouts",
+    "best_way_to_reach": "Email with receipts + W-9 attached for same-day turnaround",
+    "category_ids": [
+      "cat_reserve"
+    ],
+    "scope": "all"
+  },
+  {
+    "id": "tessa",
+    "name": "Tessa Brooks",
+    "role": "Speaker & Content Lead",
+    "handle": "@tessa.b",
+    "email": "tessa.brooks@catalyst.example",
+    "channel": "#summit-speakers",
+    "authority": "Approves speaker bios, session copy & slide readiness",
+    "owns": "All 18 speakers, keynote bios/headshots (due May 4), slide templates, stage run-of-show",
+    "best_way_to_reach": "Tag in #summit-speakers",
+    "category_ids": [
+      "cat_speakers"
+    ],
+    "scope": "assigned"
+  },
+  {
+    "id": "andre",
+    "name": "Andre Patel",
+    "role": "Digital Product & Engineering Lead",
+    "handle": "@andre.p",
+    "email": "andre.patel@catalyst.example",
+    "channel": "#summit-app-web",
+    "authority": "Owns May 6 app store freeze & technical release readiness",
+    "owns": "Catalyst Event App v1.0 (iOS/Android), schedule_master_v3.json, registration website, QA",
+    "best_way_to_reach": "Post in #summit-app-web with exact file/bug links",
+    "category_ids": [
+      "cat_app"
+    ],
+    "scope": "assigned"
+  },
+  {
+    "id": "chloe",
+    "name": "Chloe Bennett",
+    "role": "Partnerships & Sponsorships Lead",
+    "handle": "@chloe.b",
+    "email": "chloe.bennett@catalyst.example",
+    "channel": "#summit-sponsors",
+    "authority": "Self-approves up to 4 extra VIP passes & app push notification swaps",
+    "owns": "12 sponsors ($245k booked), Gold/Silver entitlements, booth ops, VIP pass inventory",
+    "best_way_to_reach": "Slack #summit-sponsors",
+    "category_ids": [
+      "cat_sponsors"
+    ],
+    "scope": "assigned"
+  },
+  {
+    "id": "samira",
+    "name": "Samira Haddad",
+    "role": "Marketing & Growth Lead",
+    "handle": "@samira.h",
+    "email": "samira.haddad@catalyst.example",
+    "channel": "#summit-marketing",
+    "authority": "Approves brand logo usage, stage brand guidelines & paid acquisition campaigns",
+    "owns": "Registration growth (220-seat push), official 2027 Brand Kit, attendee promo emails",
+    "best_way_to_reach": "Tag in #summit-marketing or #summit-brand",
+    "category_ids": [
+      "cat_marketing"
+    ],
+    "scope": "assigned"
+  },
+  {
+    "id": "vp_sponsor",
+    "name": "Nova Betancourt",
+    "role": "VP, Customer Experience & Operations",
+    "authority": "Tier 3 co-approver",
+    "owns": "Strategic Summit outcomes, executive sponsorship and escalation",
+    "metadata_origin": "V5 fictional persona",
+    "category_ids": [],
+    "scope": "all"
+  },
+  {
+    "id": "cfo",
+    "name": "CFO",
+    "role": "CFO",
+    "authority": "Written reserve-floor waiver",
+    "owns": "Finance oversight",
+    "metadata_origin": "V3 role placeholder; individual not supplied",
+    "category_ids": [],
+    "scope": "all"
+  }
+]

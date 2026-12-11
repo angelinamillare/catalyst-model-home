@@ -1,0 +1,54 @@
+{
+  "as_of": "2027-04-22",
+  "rules": [
+    {
+      "id": "blocker",
+      "condition": "open critical work item blocks milestone",
+      "severity": "critical",
+      "route": "SchedulePlanner"
+    },
+    {
+      "id": "deadline",
+      "condition": "incomplete item due within 7 calendar days",
+      "severity": "warning",
+      "route": "WorkflowTracker"
+    },
+    {
+      "id": "approval",
+      "condition": "submitted request with outstanding approver",
+      "severity": "warning",
+      "route": "GovernancePathway"
+    },
+    {
+      "id": "vendor",
+      "condition": "vendor hold expires within 48 hours",
+      "severity": "critical",
+      "route": "ScenarioBuilder"
+    },
+    {
+      "id": "metric",
+      "condition": "projected metric below target using explicit pace",
+      "severity": "warning",
+      "route": "OutcomeForecaster"
+    },
+    {
+      "id": "funding",
+      "condition": "proposal exceeds category funds",
+      "severity": "warning",
+      "route": "AllocationExplorer"
+    },
+    {
+      "id": "asset",
+      "condition": "missing required asset",
+      "severity": "warning",
+      "route": "WorkflowTracker"
+    },
+    {
+      "id": "inventory",
+      "condition": "requested quantity exceeds availability",
+      "severity": "warning",
+      "route": "PackageConfigurator"
+    }
+  ],
+  "audience": "authorized owner, affected dependency recipient, required approver or executive; redact unrelated fields; dedupe by entity and rule"
+}

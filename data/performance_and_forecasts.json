@@ -1,0 +1,65 @@
+{
+  "as_of": "2027-04-22",
+  "metrics": {
+    "registrations": {
+      "id": "kpi_reg",
+      "current": 980,
+      "target": 1200,
+      "percent": 82,
+      "trend": "+65 this week (220 to go)"
+    },
+    "sponsorship_revenue": {
+      "id": "kpi_spon",
+      "current": 245000,
+      "target": 250000,
+      "percent": 98,
+      "trend": "98% booked"
+    },
+    "app_readiness": {
+      "id": "kpi_app",
+      "percent": 84,
+      "trend": "Store freeze May 6 \u00b7 1 Android bug open"
+    },
+    "speakers_onboarded": {
+      "id": "kpi_spk",
+      "current": 15,
+      "target": 18,
+      "percent": 83,
+      "trend": "3 keynote bios pending May 4"
+    }
+  },
+  "registration_history": [
+    {
+      "date": "2027-04-01",
+      "value": 785,
+      "origin": "synthetic"
+    },
+    {
+      "date": "2027-04-08",
+      "value": 850,
+      "origin": "synthetic"
+    },
+    {
+      "date": "2027-04-15",
+      "value": 915,
+      "origin": "synthetic"
+    },
+    {
+      "date": "2027-04-22",
+      "value": 980,
+      "origin": "V2"
+    }
+  ],
+  "assumptions": {
+    "cpa": 42,
+    "weekly_registrations": 65,
+    "campaign_days": 10,
+    "other_registrations": 0
+  },
+  "readiness": {
+    "origin": "V3 synthetic rubric",
+    "checks_total": 25,
+    "checks_passed": 21,
+    "percent": 84
+  }
+}

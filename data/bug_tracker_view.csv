@@ -1,0 +1,6 @@
+id,title,priority,status,due_date,option,start,resolution_days,testing_days,cost
+APP-104,Android login redirect,critical,open,2027-05-06,internal,2027-04-29,5,2,0
+APP-104,Android login redirect,critical,open,2027-05-06,contractor,2027-04-29,2,1,3500
+APP-105,Push notification delivery testing,high,open,2027-05-06,internal,2027-04-29,2,1,0
+APP-105,Push notification delivery testing,high,open,2027-05-06,contractor,2027-04-29,1,1,800
+APP-106,Speaker profile image cropping,low,open,2027-05-08,internal,2027-04-29,1,0,0

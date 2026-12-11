@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Catalyst Summit 2027 Workshop"
+description = "Catalyst Summit 2027 app with an Overview page, a 12-component library, and role-based employee workspaces built from authoritative scenario data."
+version = "1.0.0"
+id = "artifacts/catalyst-summit"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22658
+
+[services.development]
+run = "pnpm --filter @workspace/catalyst-summit run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/catalyst-summit", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/catalyst-summit/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22658"
+BASE_PATH = "/"

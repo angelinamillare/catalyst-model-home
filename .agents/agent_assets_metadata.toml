@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "y4oL2GygIfYUb5RIfMMpC"
+uri = "file://generated-artifacts/catalyst-summit-component-library.jpg"
+type = "image"
+title = "Updated component library"
+description = "Full-page screenshot of the restored Catalyst Summit component library, including the schedule planner, governance, documents, and action composer."
+logical_id = "177b6ba6-b351-45b5-b1e3-d20dab6f4e2b"
+content_hash = "sha256:cd13a85232ed2f1536a4d2905104a39cfd5971c6d1f8592a427ce777b81fd735"
+size = 723494
+mtime_ms = 1796929603322
+storage_uri = "gcs://replit-rams-assets-reed/rams/assets/repl:e98b5855-63a9-4b8a-a333-ebbd50c50932/177b6ba6-b351-45b5-b1e3-d20dab6f4e2b/bce075a3-cd79-4474-83c6-de415fee6411"
+storage_version_token = "1796929635802943"
+content_type = "image/jpeg"

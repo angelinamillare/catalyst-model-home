@@ -1,0 +1,37 @@
+{
+  "Executive / VP Sponsor": [
+    "What is the overall status of Summit, and what needs my attention right now?",
+    "Where has our budget gone, and how much can we still spend?",
+    "Which pending investments can we afford to approve?",
+    "Are we on track to reach registration and sponsorship goals?",
+    "What decisions are waiting on me, and what happens if I delay them?"
+  ],
+  "Marketing & Growth Lead": [
+    "How is Marketing doing, and what needs my attention?",
+    "How much of my marketing budget is still available?",
+    "How much additional advertising would help us reach 1,200 registrations?",
+    "Where are approved brand assets and campaign materials?",
+    "What can I learn from our campaign performance reports?"
+  ],
+  "Website & Event App Lead": [
+    "Are we on track for app launch, and what is blocking us?",
+    "What bugs and outstanding work items do we still have?",
+    "Would hiring a contractor help meet the May 6 submission deadline?",
+    "Which files contain the latest approved schedule and speaker content?",
+    "What do QA reports tell us about remaining release risks?"
+  ],
+  "Event & Speaker Coordinator": [
+    "What needs my attention across speaker onboarding and travel?",
+    "Which speakers are missing assets or have outstanding requirements?",
+    "Can I arrange keynote travel within policy and budget?",
+    "What do speaker agreements and reimbursement policies require?",
+    "Help me prepare follow-ups for outstanding deliverables."
+  ],
+  "Partnerships & Sponsorships Lead": [
+    "How are sponsorships doing, and what needs my attention?",
+    "What can I offer a Gold sponsor requesting additional benefits?",
+    "How much sponsor operations budget is still available?",
+    "What benefits are included in our sponsorship agreements?",
+    "Help me prepare a counteroffer and identify required approvals."
+  ]
+}

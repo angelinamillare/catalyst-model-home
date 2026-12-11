@@ -1,0 +1,58 @@
+{
+  "cap": 320000,
+  "reserve_floor": 15000,
+  "tiers": [
+    {
+      "id": 1,
+      "max_exclusive": 2500,
+      "within_category": true,
+      "approvers": "category owner OR rachel",
+      "documentation": [
+        "Slack summary"
+      ]
+    },
+    {
+      "id": 2,
+      "min": 2500,
+      "max": 10000,
+      "or_transfer": true,
+      "approvers": [
+        "rachel",
+        "brian"
+      ],
+      "documentation": [
+        "Decision",
+        "Budget Impact",
+        "Policy Check",
+        "Approvers"
+      ]
+    },
+    {
+      "id": 3,
+      "min_exclusive": 10000,
+      "or_exception_or_deadline_slip_or_floor": true,
+      "approvers": [
+        "vp_sponsor",
+        "rachel",
+        "brian"
+      ],
+      "documentation": [
+        "Options weighed",
+        "Remaining reserve",
+        "Signed approver names"
+      ]
+    }
+  ],
+  "floor_waiver": "cfo",
+  "travel": {
+    "domestic_cap": 1500,
+    "international_exception": true
+  },
+  "sponsor": {
+    "extra_vip_self_max": 4,
+    "stage_or_extra_over_max_approvers": [
+      "rachel",
+      "samira"
+    ]
+  }
+}

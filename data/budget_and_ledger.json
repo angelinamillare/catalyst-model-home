@@ -1,0 +1,197 @@
+{
+  "event_name": "Catalyst Summit 2027",
+  "as_of_date": "2027-04-22",
+  "summary": {
+    "total_approved": 320000,
+    "already_spent": 229500,
+    "committed_invoices": 52500,
+    "total_allocated": 282000,
+    "remaining_total": 38000,
+    "mandatory_safety_reserve": 15000,
+    "spendable_headroom": 23000
+  },
+  "categories": [
+    {
+      "id": "cat_venue",
+      "name": "Venue & Catering",
+      "owner_id": "rachel",
+      "budgeted": 135000,
+      "spent": 115000,
+      "committed": 20000,
+      "remaining": 0,
+      "status": "fully_allocated",
+      "note": "Deposit paid; final catering balance due May 10."
+    },
+    {
+      "id": "cat_av",
+      "name": "AV & Stage Production",
+      "owner_id": "rachel",
+      "budgeted": 65000,
+      "spent": 42000,
+      "committed": 20000,
+      "remaining": 3000,
+      "status": "tight",
+      "note": "Covers core stage & mics; livestream/overflow require reserve."
+    },
+    {
+      "id": "cat_app",
+      "name": "Website & Companion App",
+      "owner_id": "andre",
+      "budgeted": 42000,
+      "spent": 34000,
+      "committed": 4000,
+      "remaining": 4000,
+      "status": "healthy",
+      "note": "$4,000 unspent \u2014 enough to cover rush QA inside category budget."
+    },
+    {
+      "id": "cat_marketing",
+      "name": "Marketing, Paid Ads & Swag",
+      "owner_id": "samira",
+      "budgeted": 25000,
+      "spent": 16500,
+      "committed": 5500,
+      "remaining": 3000,
+      "status": "tight",
+      "note": "$3,000 left in Marketing; a $6,000 ad push needs $3,000 from project reserve."
+    },
+    {
+      "id": "cat_speakers",
+      "name": "Speaker Travel & Hospitality",
+      "owner_id": "tessa",
+      "budgeted": 18000,
+      "spent": 12000,
+      "committed": 3000,
+      "remaining": 3000,
+      "status": "healthy",
+      "note": "$3,000 remaining overall, but individual travel still obeys $1,500 policy cap."
+    },
+    {
+      "id": "cat_sponsors",
+      "name": "Sponsor Signage & Booth Ops",
+      "owner_id": "chloe",
+      "budgeted": 10000,
+      "spent": 10000,
+      "committed": 0,
+      "remaining": 0,
+      "status": "fully_allocated",
+      "note": "Print & booth signage fully spent; use $0 digital perks for new requests."
+    },
+    {
+      "id": "cat_reserve",
+      "name": "Unallocated Contingency Reserve",
+      "owner_id": "brian",
+      "budgeted": 25000,
+      "spent": 0,
+      "committed": 0,
+      "remaining": 25000,
+      "status": "protected_floor",
+      "note": "Includes mandatory $15,000 onsite emergency floor (requires CFO waiver to dip below)."
+    }
+  ],
+  "pending_requests": [
+    {
+      "id": "req_livestream",
+      "label": "Keynote Livestream Package",
+      "category_id": "cat_av",
+      "cost": 18000,
+      "tier": "Tier 3",
+      "upside": "Reaches ~600 remote customers + creates replay library; AV hold expires Fri 3 PM.",
+      "policy_note": "Exceeds $10k (requires VP Sponsor + formal Trade-Off Memo).",
+      "work_item_id": "AV-101",
+      "requested_by": "rachel",
+      "submitted_date": "2027-04-22",
+      "decision_deadline": "2027-04-23T15:00:00-05:00",
+      "approval_status": "submitted",
+      "approval_history": [],
+      "required_approvers": [
+        "rachel",
+        "brian",
+        "vp_sponsor"
+      ],
+      "metadata_origin": "V3 synthetic workflow metadata"
+    },
+    {
+      "id": "req_overflow",
+      "label": "Overflow Lounge Screen & Audio",
+      "category_id": "cat_av",
+      "cost": 14000,
+      "tier": "Tier 3",
+      "upside": "Prevents main-hall crowding if registrations pass 1,100.",
+      "policy_note": "Cannot be combined with Livestream without breaching the $15k reserve floor.",
+      "work_item_id": "AV-102",
+      "requested_by": "rachel",
+      "submitted_date": "2027-04-22",
+      "decision_deadline": "2027-05-10",
+      "approval_status": "submitted",
+      "approval_history": [],
+      "required_approvers": [
+        "rachel",
+        "brian",
+        "vp_sponsor"
+      ],
+      "metadata_origin": "V3 synthetic workflow metadata"
+    },
+    {
+      "id": "req_paid_ads",
+      "label": "Final-Push LinkedIn Ad Boost",
+      "category_id": "cat_marketing",
+      "cost": 6000,
+      "tier": "Tier 2",
+      "upside": "At $42/ticket, projects ~140 new registrations toward the 220-seat gap.",
+      "policy_note": "Uses $3k left in Marketing + $3k from reserve (requires Tier-2 Decision Record + Director & Finance sign-off).",
+      "work_item_id": "MKT-101",
+      "requested_by": "samira",
+      "submitted_date": "2027-04-22",
+      "decision_deadline": "2027-04-28",
+      "approval_status": "submitted",
+      "approval_history": [],
+      "required_approvers": [
+        "rachel",
+        "brian"
+      ],
+      "metadata_origin": "V3 synthetic workflow metadata"
+    },
+    {
+      "id": "req_qa_rush",
+      "label": "48-Hr Rush Mobile QA Contractor",
+      "category_id": "cat_app",
+      "cost": 3500,
+      "tier": "Tier 2",
+      "upside": "Fixes Android login bug before May 6 app store cutoff.",
+      "policy_note": "Fits inside Website & App's $4k remaining budget! Still requires Tier-2 Decision Record + Director & Finance sign-off.",
+      "work_item_id": "APP-104",
+      "requested_by": "andre",
+      "submitted_date": "2027-04-22",
+      "decision_deadline": "2027-04-29",
+      "approval_status": "submitted",
+      "approval_history": [],
+      "required_approvers": [
+        "rachel",
+        "brian"
+      ],
+      "metadata_origin": "V3 synthetic workflow metadata"
+    },
+    {
+      "id": "req_intl_flight",
+      "label": "Late Keynote International Flight",
+      "category_id": "cat_speakers",
+      "cost": 2200,
+      "tier": "Tier 3 (Policy Exception)",
+      "upside": "Secures headline speaker; $3k remains in Speaker Travel category.",
+      "policy_note": "International travel is an exception regardless of cost; Tier 3 applies.",
+      "work_item_id": "SPK-102",
+      "requested_by": "tessa",
+      "submitted_date": "2027-04-22",
+      "decision_deadline": "2027-05-04",
+      "approval_status": "submitted",
+      "approval_history": [],
+      "required_approvers": [
+        "rachel",
+        "brian",
+        "vp_sponsor"
+      ],
+      "metadata_origin": "V3 synthetic workflow metadata"
+    }
+  ]
+}

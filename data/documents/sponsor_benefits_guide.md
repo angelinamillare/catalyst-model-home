@@ -1,0 +1,1 @@
+(Gold Tier — $25,000):** Includes 8 VIP passes, 10x10 booth, app splash logo, and 1 sponsored push notification. Partnerships Lead (Chloe Bennett) can grant up to **4 extra complimentary VIP passes**. More than 4 extra passes or any main-stage mention requires Event Director + Brand sign-off.

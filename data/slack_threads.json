@@ -1,0 +1,68 @@
+[
+  {
+    "id": "slack_w9_fasttrack",
+    "channel": "#summit-speakers",
+    "author_id": "brian",
+    "author": "Brian Kim",
+    "date": "2027-04-20",
+    "topic": "Same-day speaker travel shortcut",
+    "tags": ["speakers", "travel", "finance", "reimbursement"],
+    "summary": "Policy says 5 business days for reimbursements, but if you send me the flight receipt + signed W-9 together in one email (with any cap-exception note attached), I can approve speaker payouts same-day.",
+    "policy_link": "Speaker Travel Cap"
+  },
+  {
+    "id": "slack_old_schedule",
+    "channel": "#summit-app-web",
+    "author_id": "andre",
+    "author": "Andre Patel",
+    "date": "2027-04-21",
+    "topic": "Outdated August Excel schedule trap",
+    "tags": ["app", "website", "schedule", "files"],
+    "summary": "PSA: Please STOP copying from 'Summit_Schedule_DRAFT_v1.xlsx' — it has old room names! Both the website and mobile app pull live from schedule_master_v3.json now.",
+    "policy_link": "Website & Event App Freeze"
+  },
+  {
+    "id": "slack_av_deadline",
+    "channel": "#summit-exec-updates",
+    "author_id": "rachel",
+    "author": "Rachel Morales",
+    "date": "2027-04-22",
+    "topic": "Friday 3 PM AV hold & missing bios",
+    "tags": ["executive", "budget", "av", "livestream", "risk"],
+    "summary": "Heads-up: Our AV vendor releases the crew hold for the $18k livestream on Friday at 3 PM if we don't sign off. Also flagging that 3 keynote bios are still missing ahead of the May 4 app cutoff.",
+    "policy_link": "Tier 3 Spend & Reserve Floor"
+  },
+  {
+    "id": "slack_vip_swap",
+    "channel": "#summit-sponsors",
+    "author_id": "chloe",
+    "author": "Chloe Bennett",
+    "date": "2027-04-21",
+    "topic": "$0 Event App push swap for VIP passes",
+    "tags": ["sponsors", "passes", "app", "negotiation"],
+    "summary": "VIP passes are tight! Whenever a Gold sponsor asks for more than 4 extra passes or a stage shoutout, counter with 4 free passes + a featured push notification inside our new Event App — costs $0 and sponsors love the booth traffic.",
+    "policy_link": "Sponsorship Perks"
+  },
+  {
+    "id": "slack_paid_ads",
+    "channel": "#summit-marketing",
+    "author_id": "samira",
+    "author": "Samira Haddad",
+    "date": "2027-04-22",
+    "topic": "LinkedIn ads converting at $42/ticket",
+    "tags": ["marketing", "registrations", "budget", "tickets"],
+    "summary": "Our targeted LinkedIn campaign is bringing in qualified registrations at $42/ticket. A $6k boost should add ~140 seats in 10 days, though Marketing only has $3k left in our line item so we'd need $3k from reserve.",
+    "policy_link": "Tier 2 Cross-Category Spend"
+  },
+  {
+    "id": "slack_android_bug",
+    "channel": "#summit-app-web",
+    "author_id": "andre",
+    "author": "Andre Patel",
+    "date": "2027-04-22",
+    "topic": "Android login bug before May 6 store freeze",
+    "tags": ["app", "qa", "budget", "risk", "deadline"],
+    "summary": "QA caught a login redirect bug on older Android phones. A 48-hr rush QA contractor quoted $3,500 to patch and re-verify before May 6. Good news: Web & App still has $4,000 left in our category budget!",
+    "policy_link": "Tier 2 Approval & May 6 Freeze"
+  }
+]
