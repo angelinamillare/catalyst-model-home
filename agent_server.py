@@ -84,21 +84,14 @@ class StandbyAgentWorker:
         self._current_key: str | None = None
 
     def _build_endpoint(self) -> Any:
-        opts_kwargs: dict[str, Any] = {}
         thinking_enum = getattr(types, "ThinkingLevel", None)
         low_level = getattr(thinking_enum, "LOW", None) if thinking_enum else None
-        if low_level is not None:
-            opts_kwargs["thinking_level"] = low_level
-        if hasattr(types, "GeminiModelOptions"):
+        if low_level is not None and hasattr(types, "GeminiModelOptions"):
             try:
-                opts = types.GeminiModelOptions(**opts_kwargs, max_output_tokens=512)
+                opts = types.GeminiModelOptions(thinking_level=low_level)
                 return GeminiAPIEndpoint(options=opts)
             except Exception:
-                try:
-                    opts = types.GeminiModelOptions(**opts_kwargs)
-                    return GeminiAPIEndpoint(options=opts)
-                except Exception:
-                    return None
+                return None
         return None
 
     def _build_retry_config(self) -> Any:
@@ -110,35 +103,22 @@ class StandbyAgentWorker:
         except Exception:
             return None
 
-    def _build_capabilities(self) -> Any:
-        if not hasattr(types, "CapabilitiesConfig"):
-            return None
-        try:
-            finish_tool = getattr(getattr(types, "BuiltinTools", None), "FINISH", None)
-            enabled = [finish_tool] if finish_tool is not None else []
-            return types.CapabilitiesConfig(enabled_tools=enabled, enable_subagents=False)
-        except Exception:
-            try:
-                return types.CapabilitiesConfig(enable_subagents=False)
-            except Exception:
-                return None
-
     def _build_config(self, api_key: str) -> Any:
         kwargs: dict[str, Any] = {
             "api_key": api_key,
             "system_instructions": SYSTEM_INSTRUCTIONS,
-            # IMPORTANT: Leave `model` unset so the SDK automatically uses its default model.
+            # Leave `model` unset by default (SDK default model); optional GEMINI_MODEL env var overrides it.
             "policies": [policy.deny_all(), policy.allow("finish")],
         }
+        override_model = (os.environ.get("GEMINI_MODEL") or "").strip()
+        if override_model:
+            kwargs["model"] = override_model
         endpoint = self._build_endpoint()
         if endpoint is not None:
             kwargs["endpoint"] = endpoint
         retry_cfg = self._build_retry_config()
         if retry_cfg is not None:
             kwargs["retry_config"] = retry_cfg
-        caps = self._build_capabilities()
-        if caps is not None:
-            kwargs["capabilities"] = caps
         if hasattr(types, "BudgetConfig"):
             kwargs["budget_config"] = types.BudgetConfig(max_model_calls=2, max_tool_calls=1)
         return LocalAgentConfig(**kwargs)
