@@ -5,6 +5,7 @@ The fully built, optimized Generative UI reference application for the Catalyst 
 ## Run & Operate
 
 - Add `GEMINI_API_KEY` in Replit **Secrets** (get a key at `https://aistudio.google.com/app/api-keys`).
+- Package manager: `pnpm@10` (`CI=true pnpm install --frozen-lockfile`).
 - Click **Run** — the web frontend (`artifacts/catalyst-summit`) and Express API (`artifacts/api-server`) start together, and the Express server automatically bootstraps and manages `agent_server.py` (port `8090`).
 - `pnpm run typecheck` — full TypeScript check across all packages.
 - `pnpm run build` — full typecheck + production build.

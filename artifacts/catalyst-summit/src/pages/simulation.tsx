@@ -13,11 +13,9 @@ import {
   LayoutGrid,
   Loader2,
   RotateCcw,
-  Search,
   Send,
   Sparkles,
   Target,
-  Zap,
 } from 'lucide-react';
 import { context, promptsFor, scenarioDate } from '@/lib/data';
 import { BrandMark } from '@/components/brand';
@@ -95,7 +93,6 @@ export default function Simulation() {
 
   const [q, setQ] = useState('');
   const [askedQuestion, setAskedQuestion] = useState<string | null>(null);
-  const [mode, setMode] = useState<AssembleMode>('fast');
   const [loading, setLoading] = useState(false);
   const [elapsedMs, setElapsedMs] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -152,7 +149,7 @@ export default function Simulation() {
     );
   }
 
-  const runAssembly = async (questionText: string, chosenMode: AssembleMode = mode) => {
+  const runAssembly = async (questionText: string) => {
     const trimmed = questionText.trim();
     if (!trimmed || loading) return;
 
@@ -171,7 +168,6 @@ export default function Simulation() {
         body: JSON.stringify({
           person_id: p.person_id,
           question: trimmed,
-          mode: chosenMode,
         }),
       });
       const data = (await res.json()) as Partial<AssembleResponse> & { error?: string; message?: string };
@@ -274,47 +270,9 @@ export default function Simulation() {
         </section>
 
         <section aria-labelledby="working-on-heading">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h1 id="working-on-heading" className="text-xl font-bold tracking-tight">
-              What are you working on?
-            </h1>
-            <div
-              role="group"
-              aria-label="Assembly speed mode"
-              className="inline-flex rounded-xl border bg-card p-1 text-xs shadow-xs"
-            >
-              <button
-                type="button"
-                data-testid="button-mode-fast"
-                aria-pressed={mode === 'fast'}
-                onClick={() => setMode('fast')}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-semibold transition',
-                  mode === 'fast'
-                    ? 'bg-primary text-primary-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                <Zap className="h-3.5 w-3.5" />
-                Quickcast
-              </button>
-              <button
-                type="button"
-                data-testid="button-mode-deep-dive"
-                aria-pressed={mode === 'deep_dive'}
-                onClick={() => setMode('deep_dive')}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-semibold transition',
-                  mode === 'deep_dive'
-                    ? 'bg-primary text-primary-foreground shadow-xs'
-                    : 'text-muted-foreground hover:text-foreground',
-                )}
-              >
-                <Search className="h-3.5 w-3.5" />
-                Deep-Dive
-              </button>
-            </div>
-          </div>
+          <h1 id="working-on-heading" className="mb-3 text-center text-xl font-bold tracking-tight">
+            What are you working on?
+          </h1>
 
           <form
             onSubmit={submit}
@@ -377,9 +335,7 @@ export default function Simulation() {
                 <div className="flex items-center gap-2.5">
                   <Loader2 className="h-4 w-4 animate-spin text-primary" />
                   <span className="text-sm font-semibold">
-                    {mode === 'fast'
-                      ? 'Narrowing authorized data & assembling your workspace…'
-                      : 'Scanning data/ files via Antigravity & assembling your workspace…'}
+                    Narrowing authorized data & assembling your workspace…
                   </span>
                 </div>
                 <span className="rounded-full bg-secondary px-2.5 py-1 font-mono text-xs font-semibold text-primary tabular-nums">

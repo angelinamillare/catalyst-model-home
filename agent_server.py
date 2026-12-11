@@ -1,8 +1,9 @@
 """Google Antigravity SDK Generative UI backend for Catalyst Summit 2027.
 
-Demonstrates the 4-stage production GenUI pattern:
-  1. Narrow authorized data deterministically in Python (`data_helpers.py`, <5ms)
-  2. Warm Antigravity SDK agent (`model` unset -> SDK default, `ThinkingLevel.LOW`, fail-fast retries)
+4-stage production GenUI pattern optimized for low latency (~2-5s) and 1 API call/click:
+  1. Deterministic role-scoped narrowing (`data_helpers.py`, <5ms, ~2KB packet)
+  2. Pre-warmed zero-history Antigravity Agent (`model` unset -> SDK default, `ThinkingLevel.LOW`,
+     unused coding tools stripped via `CapabilitiesConfig`, native Pydantic `response_schema`)
   3. Compact JSON layout manifest (2-4 registered components + short record IDs)
   4. Server-side validation & pass-through hydration (`validate_and_hydrate_manifest`)
 """
@@ -15,14 +16,14 @@ import os
 import re
 import time
 from contextlib import asynccontextmanager
-from typing import Any, Literal
+from typing import Any
 
 import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from data_helpers import DATA_DIR, REGISTERED_COMPONENTS, get_role_context, validate_and_hydrate_manifest
+from data_helpers import REGISTERED_COMPONENTS, get_role_context, validate_and_hydrate_manifest
 
 try:
     from google.antigravity import Agent, GeminiAPIEndpoint, LocalAgentConfig, types
@@ -35,165 +36,208 @@ except Exception as exc:  # pragma: no cover - surfaced via /health
     ANTIGRAVITY_IMPORT_ERROR = str(exc)
 
 
+class ComponentSelection(BaseModel):
+    type: str = Field(description="Exact component ID from the 13 registered components")
+    title: str = Field(description="Short contextual card title (3-6 words)")
+    recordIds: list[str] = Field(default_factory=list, description="Matching short IDs from the provided data")
+
+
+class WorkspaceManifest(BaseModel):
+    summary: str = Field(description="Crisp 1-2 sentence bottom-line answer using exact numbers from the data")
+    components: list[ComponentSelection] = Field(min_length=2, max_length=4)
+
+
 SYSTEM_INSTRUCTIONS = """
 You are the Catalyst Summit 2027 Generative UI layout brain.
-Given an employee's role, authorized data context, and question, choose 2 to 4 UI components that best let them understand, decide, and act.
+Given an employee's role, narrowed data, and question, pick 2 to 4 UI components and write a crisp 1-2 sentence bottom-line summary.
 
-=== REGISTERED COMPONENTS (use exact `type` strings) ===
-1. StatusAttention — overall status, urgent risks, deadlines, and pending approvals needing attention.
-2. PerformanceMonitor — registration pace, sponsorship revenue progress, app readiness, and KPI targets.
-3. AllocationExplorer — budget spent, committed, remaining headroom, category balances, and $15k protected reserve floor.
-4. ScenarioBuilder — interactive trade-off simulator for selecting/comparing pending investment requests ($18k livestream, $14k overflow, $6k ads, $3.5k QA, $2.2k intl flight).
-5. OutcomeForecaster — marketing ad-spend vs. registration growth simulator ($42 CPA, 1,200 registration goal).
-6. PackageConfigurator — interactive Gold sponsorship package builder (extra VIP passes, push notification swap, stage mention + approval rules).
-7. SchedulePlanner — interactive app release recovery timeline comparing internal fix vs. $3,500 rush QA contractor against the May 6 freeze.
-8. GovernancePathway — policy validator showing Tier 1/2/3 or sponsor approval rules, required co-approvers, and documentation checklists.
-9. WorkflowTracker — filterable work items, bugs (APP-104, etc.), missing speaker bios/headshots, owners, and milestone dependencies.
-10. ResourceExplorer — authorized files, brand kit, schedule feeds, outdated-file warnings, and document search.
-11. DocumentWorkspace — read and cite exact passages from authorized documents (travel policy, QA report, campaign report, sponsor guide, speaker requirements).
-12. PeopleFinder — team directory for finding owners, approvers, co-approvers, and contact details (use valid IDs from directory: rachel, brian, tessa, andre, chloe, samira, vp_sponsor, cfo).
-13. ActionComposer — ready-to-copy draft composer for Tier-2 Decision Records, Tier-3 Trade-Off Memos, Sponsor Counteroffers, and Speaker Follow-ups.
+REGISTERED COMPONENTS (exact `type` values):
+- StatusAttention: overall status, urgent risks, deadlines, pending approvals.
+- PerformanceMonitor: registration pace, sponsorship revenue, app readiness, KPI targets.
+- AllocationExplorer: budget spent, committed, remaining headroom, category balances, $15k reserve floor.
+- ScenarioBuilder: trade-off simulator comparing pending investments ($18k livestream, $14k overflow, $6k ads, $3.5k QA, $2.2k flight).
+- OutcomeForecaster: marketing ad-spend vs registration growth simulator ($42 CPA, 1,200 goal).
+- PackageConfigurator: Gold sponsorship package builder (extra VIP passes, push swap, stage mention).
+- SchedulePlanner: app release recovery timeline (internal fix vs $3.5k rush QA contractor for May 6 freeze).
+- GovernancePathway: Tier 1/2/3 or sponsor approval rules, required co-approvers, documentation checklist.
+- WorkflowTracker: work items, bugs (APP-104), missing speaker bios/headshots, owners, milestones.
+- ResourceExplorer: authorized files, brand kit, schedule feeds, outdated-file flags.
+- DocumentWorkspace: read/cite passages from authorized docs (travel policy, QA report, campaign report, sponsor guide).
+- PeopleFinder: team directory for owners, approvers, co-approvers, and contacts (IDs: rachel, brian, tessa, andre, chloe, samira, vp_sponsor, cfo).
+- ActionComposer: draft Tier-2 Decision Records, Tier-3 Trade-Off Memos, Sponsor Counteroffers, Speaker Follow-ups.
 
-=== RULES ===
-- Return ONLY a single valid JSON object. No markdown code fences, no preamble, no trailing commentary.
-- Pick 2 to 4 components (never dump all 13). Make sure different questions for the same role produce tailored component combinations.
-- Strictly respect the employee's scope (`vp_sponsor` = `all`; all other roles = `assigned`). Never reveal or reference unauthorized department budgets or files.
-- Keep `summary` crisp: 1-2 sentences, bottom-line first, using exact numbers from the provided data.
-- Put matching short IDs in `recordIds` (e.g. `["vp_sponsor", "rachel", "brian"]` for `PeopleFinder`, or `["file_travel_policy"]` for `DocumentWorkspace`).
-
-=== OUTPUT JSON SHAPE ===
-{
-  "summary": "Bottom-line 1-2 sentence answer grounded in the data.",
-  "filesScanned": ["data/budget_and_ledger.json"],
-  "components": [
-    {
-      "type": "ComponentTypeFromListAbove",
-      "title": "Short contextual card title",
-      "recordIds": ["optional_short_id"],
-      "props": {}
-    }
-  ]
-}
+RULES:
+- Pick 2 to 4 distinct components tailored specifically to the question (never dump all 13).
+- Respect the employee's scope (`vp_sponsor` = `all`; others = `assigned`).
+- Keep `summary` under 35 words with exact numbers from the data.
+- Put matching short IDs in `recordIds` (e.g. `["vp_sponsor","rachel","brian"]` for PeopleFinder, `["file_travel_policy"]` for DocumentWorkspace).
+- Do NOT call any tools; answer directly in one turn matching the JSON schema.
 """.strip()
 
 
 class AssembleRequest(BaseModel):
     person_id: str
     question: str = Field(min_length=1, max_length=1000)
-    mode: Literal["fast", "deep_dive"] = "fast"
 
 
-class WarmAgentRuntime:
-    """Keeps one Antigravity Agent warm per mode with a lock and clean recycle for turn isolation."""
+class StandbyAgentPool:
+    """Keeps 1 fresh zero-history Antigravity Agent pre-warmed in the background.
+
+    Gives 0ms cold-start latency AND 0 bytes of accumulated history (no token snowballing,
+    no cross-role bleed, and no timeouts after multiple clicks).
+    """
 
     def __init__(self) -> None:
         self._lock = asyncio.Lock()
-        self._fast_agent: Any = None
-        self._fast_api_key: str | None = None
-        self._fast_turns = 0
+        self._standby: Any = None
+        self._standby_key: str | None = None
+        self._warming: asyncio.Task[None] | None = None
 
     def _build_endpoint(self) -> Any:
+        opts_kwargs: dict[str, Any] = {}
         thinking_enum = getattr(types, "ThinkingLevel", None)
         low_level = getattr(thinking_enum, "LOW", None) if thinking_enum else None
-        if low_level is not None and hasattr(types, "GeminiModelOptions"):
+        if low_level is not None:
+            opts_kwargs["thinking_level"] = low_level
+        if hasattr(types, "GeminiModelOptions"):
             try:
-                opts = types.GeminiModelOptions(thinking_level=low_level)
+                opts = types.GeminiModelOptions(**opts_kwargs, max_output_tokens=512)
                 return GeminiAPIEndpoint(options=opts)
             except Exception:
-                return None
+                try:
+                    opts = types.GeminiModelOptions(**opts_kwargs)
+                    return GeminiAPIEndpoint(options=opts)
+                except Exception:
+                    return None
         return None
 
     def _build_retry_config(self) -> Any:
         try:
             return types.RetryConfig(
-                api_retry=types.ModelAPIRetryConfig(
-                    max_retries=1,
-                    initial_sleep_duration_ms=400,
-                ),
+                api_retry=types.ModelAPIRetryConfig(max_retries=1, initial_sleep_duration_ms=400),
                 model_output_retry=types.ModelOutputRetryConfig(max_retries=1),
             )
         except Exception:
             return None
 
-    def _build_config(self, api_key: str, mode: Literal["fast", "deep_dive"]) -> Any:
+    def _build_capabilities(self) -> Any:
+        if not hasattr(types, "CapabilitiesConfig"):
+            return None
+        try:
+            finish_tool = getattr(getattr(types, "BuiltinTools", None), "FINISH", None)
+            enabled = [finish_tool] if finish_tool is not None else []
+            return types.CapabilitiesConfig(enabled_tools=enabled, enable_subagents=False)
+        except Exception:
+            try:
+                return types.CapabilitiesConfig(enable_subagents=False)
+            except Exception:
+                return None
+
+    def _build_config(self, api_key: str) -> Any:
         kwargs: dict[str, Any] = {
             "api_key": api_key,
             "system_instructions": SYSTEM_INSTRUCTIONS,
+            "response_schema": WorkspaceManifest,
             # IMPORTANT: Leave `model` unset so the SDK automatically uses its default model.
+            "policies": [policy.deny_all(), policy.allow("finish")],
         }
         endpoint = self._build_endpoint()
         if endpoint is not None:
             kwargs["endpoint"] = endpoint
-
         retry_cfg = self._build_retry_config()
         if retry_cfg is not None:
             kwargs["retry_config"] = retry_cfg
-
-        if mode == "fast":
-            kwargs["policies"] = [policy.deny_all(), policy.allow("finish")]
-            if hasattr(types, "BudgetConfig"):
-                kwargs["budget_config"] = types.BudgetConfig(max_model_calls=2, max_tool_calls=1)
-        else:
-            kwargs["workspaces"] = [str(DATA_DIR.parent)]
-            kwargs["policies"] = [
-                policy.deny_all(),
-                policy.allow("view_file"),
-                policy.allow("list_directory"),
-                policy.allow("finish"),
-            ]
-            if hasattr(types, "BudgetConfig"):
-                kwargs["budget_config"] = types.BudgetConfig(max_model_calls=4, max_tool_calls=3)
-
+        caps = self._build_capabilities()
+        if caps is not None:
+            kwargs["capabilities"] = caps
+        if hasattr(types, "BudgetConfig"):
+            kwargs["budget_config"] = types.BudgetConfig(max_model_calls=2, max_tool_calls=1)
         return LocalAgentConfig(**kwargs)
 
-    async def _close_fast(self) -> None:
-        if self._fast_agent is not None:
+    async def _close_agent(self, agent: Any) -> None:
+        if agent is not None:
             try:
-                await self._fast_agent.__aexit__(None, None, None)
+                await agent.__aexit__(None, None, None)
             except Exception:
                 pass
-            self._fast_agent = None
-            self._fast_turns = 0
+
+    async def _warm_one(self, api_key: str) -> None:
+        if not ANTIGRAVITY_AVAILABLE or not api_key:
+            return
+        try:
+            config = self._build_config(api_key)
+            agent = Agent(config)
+            await agent.__aenter__()
+            async with self._lock:
+                if self._standby is None:
+                    self._standby = agent
+                    self._standby_key = api_key
+                else:
+                    await self._close_agent(agent)
+        except Exception:
+            pass
+
+    def schedule_warm(self, api_key: str) -> None:
+        if not ANTIGRAVITY_AVAILABLE or not api_key:
+            return
+        if self._warming is None or self._warming.done():
+            self._warming = asyncio.create_task(self._warm_one(api_key))
 
     async def shutdown(self) -> None:
+        if self._warming and not self._warming.done():
+            self._warming.cancel()
         async with self._lock:
-            await self._close_fast()
+            await self._close_agent(self._standby)
+            self._standby = None
 
-    async def run(self, api_key: str, prompt: str, mode: Literal["fast", "deep_dive"]) -> str:
-        async with self._lock:
-            if mode == "deep_dive":
-                config = self._build_config(api_key, "deep_dive")
-                async with Agent(config) as agent:
-                    resp = await asyncio.wait_for(agent.chat(prompt), timeout=45.0)
-                    return await asyncio.wait_for(resp.text(), timeout=15.0)
-
-            # Fast mode: reuse warm harness, recycling cleanly every 6 turns or on key change
-            if self._fast_agent is None or self._fast_api_key != api_key or self._fast_turns >= 6:
-                await self._close_fast()
-                config = self._build_config(api_key, "fast")
-                agent = Agent(config)
-                await agent.__aenter__()
-                self._fast_agent = agent
-                self._fast_api_key = api_key
-                self._fast_turns = 0
-
+    async def run(self, api_key: str, prompt: str) -> dict[str, Any]:
+        # Wait briefly if a background warm-up is almost finished
+        if self._warming and not self._warming.done():
             try:
-                resp = await asyncio.wait_for(self._fast_agent.chat(prompt), timeout=40.0)
-                text = await asyncio.wait_for(resp.text(), timeout=15.0)
-                self._fast_turns += 1
-                return text
+                await asyncio.wait_for(asyncio.shield(self._warming), timeout=3.0)
             except Exception:
-                await self._close_fast()
-                raise
+                pass
+
+        agent = None
+        async with self._lock:
+            if self._standby is not None and self._standby_key == api_key:
+                agent = self._standby
+                self._standby = None
+                self._standby_key = None
+
+        if agent is None:
+            config = self._build_config(api_key)
+            agent = Agent(config)
+            await agent.__aenter__()
+
+        try:
+            response = await asyncio.wait_for(agent.chat(prompt), timeout=35.0)
+            data = None
+            if hasattr(response, "structured_output"):
+                try:
+                    data = await asyncio.wait_for(response.structured_output(), timeout=10.0)
+                except Exception:
+                    data = None
+            if isinstance(data, dict) and data.get("components"):
+                return data
+            raw_text = await asyncio.wait_for(response.text(), timeout=10.0)
+            return _extract_json(raw_text)
+        finally:
+            # Close used agent and immediately warm a fresh zero-history standby in background
+            asyncio.create_task(self._close_agent(agent))
+            self.schedule_warm(api_key)
 
 
-runtime = WarmAgentRuntime()
+pool = StandbyAgentPool()
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    key = (os.environ.get("GEMINI_API_KEY") or "").strip()
+    if key:
+        pool.schedule_warm(key)
     yield
-    await runtime.shutdown()
+    await pool.shutdown()
 
 
 app = FastAPI(title="Catalyst Summit Antigravity Agent", lifespan=lifespan)
@@ -226,7 +270,7 @@ def _classify_error(exc: Exception) -> HTTPException:
     if isinstance(exc, asyncio.TimeoutError) or "timeout" in low:
         return HTTPException(
             status_code=504,
-            detail="The Antigravity agent took too long to respond. Try Quickcast mode or a shorter question.",
+            detail="The Antigravity agent took too long to respond. Please try clicking Ask again.",
         )
     if "api key" in low or "unauthenticated" in low or "401" in msg or "403" in msg:
         return HTTPException(
@@ -270,30 +314,15 @@ async def assemble(body: AssembleRequest) -> dict[str, Any]:
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
 
-    if body.mode == "fast":
-        prompt = (
-            "Treat this as a brand-new standalone request (ignore any prior turns).\n\n"
-            f"Employee: {narrowed['role']['display_name']} ({body.person_id}, scope={narrowed['scope']})\n"
-            f"Question: {body.question.strip()}\n\n"
-            f"Authorized narrowed data packet (from {', '.join(narrowed['filesScanned'])}):\n"
-            f"{json.dumps(narrowed['context'], separators=(',', ':'))}\n\n"
-            "Return ONLY the JSON manifest selecting 2-4 components."
-        )
-    else:
-        prompt = (
-            "Treat this as a brand-new standalone request.\n\n"
-            f"Employee: {narrowed['role']['display_name']} ({body.person_id}, scope={narrowed['scope']})\n"
-            f"Question: {body.question.strip()}\n\n"
-            "Use `view_file` to inspect at most 2 directly relevant files inside `data/` in parallel "
-            "(for example `data/budget_and_ledger.json`, `data/governance_rules.json`, "
-            "`data/work_items_and_milestones.json`, `data/team_and_approvers.json`, or `data/performance_and_forecasts.json`), "
-            "then immediately return ONLY the JSON manifest selecting 2-4 components and listing the exact files you scanned."
-        )
+    prompt = (
+        f"Employee: {narrowed['role']['display_name']} ({body.person_id}, scope={narrowed['scope']})\n"
+        f"Question: {body.question.strip()}\n"
+        f"Data: {json.dumps(narrowed['context'], separators=(',', ':'))}"
+    )
 
     layout_start = time.perf_counter()
     try:
-        raw_text = await runtime.run(api_key, prompt, body.mode)
-        raw_manifest = _extract_json(raw_text)
+        raw_manifest = await pool.run(api_key, prompt)
     except HTTPException:
         raise
     except Exception as exc:
@@ -301,19 +330,16 @@ async def assemble(body: AssembleRequest) -> dict[str, Any]:
     layout_ms = round((time.perf_counter() - layout_start) * 1000)
 
     hydrated, hydrate_ms = validate_and_hydrate_manifest(raw_manifest, body.person_id)
-    files_scanned = hydrated["filesScanned"] or narrowed["filesScanned"]
-    if body.mode == "fast":
-        files_scanned = narrowed["filesScanned"]
-
     total_ms = round((time.perf_counter() - total_start) * 1000)
+
     return {
         "connected": True,
-        "mode": body.mode,
+        "mode": "fast",
         "summary": hydrated["summary"],
-        "filesScanned": files_scanned,
+        "filesScanned": narrowed["filesScanned"],
         "components": hydrated["components"],
         "timings": {
-            "retrieveMs": narrowed["retrieveMs"] if body.mode == "fast" else 0,
+            "retrieveMs": narrowed["retrieveMs"],
             "layoutMs": layout_ms,
             "hydrateMs": hydrate_ms,
             "totalMs": total_ms,
