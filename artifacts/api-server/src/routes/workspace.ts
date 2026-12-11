@@ -207,9 +207,30 @@ router.post("/workspace/assemble", async (req, res) => {
     const isTimeout = err instanceof Error && err.name === "TimeoutError";
     res.status(isTimeout ? 504 : 502).json({
       error: isTimeout
-        ? "Request timed out waiting for the Antigravity agent. Try Quickcast mode."
+        ? "Request timed out waiting for the Antigravity agent. Please click Ask again."
         : `Unable to reach Antigravity agent: ${err instanceof Error ? err.message : String(err)}`,
     });
+  }
+});
+
+router.post("/workspace/doc-chat", async (req, res) => {
+  try {
+    await ensureAgentRunning();
+    const upstream = await fetch(`${AGENT_URL}/doc-chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(req.body ?? {}),
+      signal: AbortSignal.timeout(25_000),
+    });
+    if (!upstream.ok) {
+      res.json({ connected: false });
+      return;
+    }
+    const payload = await upstream.json();
+    res.json(payload);
+  } catch {
+    // Gracefully signal frontend to use local excerpt fallback
+    res.json({ connected: false });
   }
 });
 

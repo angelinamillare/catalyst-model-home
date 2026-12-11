@@ -202,16 +202,31 @@ export default function Simulation() {
     const nextScenario: ComponentScenario = { ...draft, id: `live-scenario-${++liveScenarioSeq}` };
     setScenario(nextScenario);
     setFocusedComponent(target);
-    // Ensure target component is mounted on the live canvas if the user clicks a cross-component action
+    // Ensure target component is mounted (or updated with fresh sourceIds) on the live canvas
     setResult((prev) => {
       if (!prev) return prev;
-      if (prev.components.some((c) => c.type === target)) return prev;
+      const existingIndex = prev.components.findIndex((c) => c.type === target);
+      if (existingIndex !== -1) {
+        if (!draft.sourceIds?.length) return prev;
+        const nextComponents = [...prev.components];
+        nextComponents[existingIndex] = {
+          ...nextComponents[existingIndex],
+          recordIds: draft.sourceIds,
+        };
+        return { ...prev, components: nextComponents };
+      }
       const entry = GENUI_REGISTRY[target];
       return {
         ...prev,
         components: [...prev.components, { type: target, title: entry?.name ?? target, scope: p.scope as 'all' | 'assigned', recordIds: draft.sourceIds ?? [], props: {} }],
       };
     });
+    window.setTimeout(() => {
+      document.querySelector(`[data-testid="live-component-${target}"]`)?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'nearest',
+      });
+    }, 60);
   };
 
   const openAttentionContext = (route: string, entityId: string, alert: DerivedAlert) => {
@@ -239,7 +254,13 @@ export default function Simulation() {
     navigateToComponent(route, draft);
   };
 
-  const wideTypes = new Set(['PackageConfigurator', 'SchedulePlanner', 'DocumentWorkspace', 'ActionComposer']);
+  const wideTypes = new Set([
+    'PackageConfigurator',
+    'SchedulePlanner',
+    'DocumentWorkspace',
+    'ActionComposer',
+    'PeopleFinder',
+  ]);
 
   return (
     <div className="min-h-[100dvh] bg-background">
@@ -440,37 +461,64 @@ export default function Simulation() {
                 )}
               </div>
 
-              <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 items-start">
-                {result.components.map((comp, index) => {
-                  if (!isBuiltComponent(comp.type)) return null;
-                  const entry = GENUI_REGISTRY[comp.type];
-                  const Component = entry.component;
-                  const isWide = wideTypes.has(comp.type) || result.components.length === 1;
-                  const isFocused = focusedComponent === comp.type;
+              {(() => {
+                const visibleComponents = result.components.filter((comp) => isBuiltComponent(comp.type));
+                const spanFull = new Array<boolean>(visibleComponents.length).fill(false);
+                let colPos = 0;
+                for (let i = 0; i < visibleComponents.length; i++) {
+                  const comp = visibleComponents[i];
+                  if (wideTypes.has(comp.type) || visibleComponents.length === 1) {
+                    if (colPos === 1 && i > 0) spanFull[i - 1] = true;
+                    spanFull[i] = true;
+                    colPos = 0;
+                  } else if (colPos === 0) {
+                    colPos = 1;
+                  } else {
+                    colPos = 0;
+                  }
+                }
+                if (colPos === 1 && visibleComponents.length > 0) {
+                  spanFull[visibleComponents.length - 1] = true;
+                }
 
-                  return (
-                    <div
-                      key={`${comp.type}-${index}`}
-                      data-testid={`live-component-${comp.type}`}
-                      className={cn(
-                        'min-w-0',
-                        isWide && 'xl:col-span-2',
-                        isFocused && 'ring-2 ring-primary/30 rounded-2xl',
-                      )}
-                    >
-                      <Component
-                        roleId={roleId}
-                        title={comp.title || entry.name}
-                        recordIds={comp.recordIds}
-                        scenario={isFocused ? scenario ?? undefined : undefined}
-                        onNavigate={navigateToComponent}
-                        onOpenLinkedItem={openAttentionContext}
-                        {...(comp.props ?? {})}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
+                return (
+                  <div className="grid grid-cols-1 gap-4 xl:grid-cols-2 items-start">
+                    {visibleComponents.map((comp, index) => {
+                      const entry = GENUI_REGISTRY[comp.type as GenUIComponentType];
+                      const Component = entry.component;
+                      const isWide = spanFull[index];
+                      const isFocused = focusedComponent === comp.type;
+                      const initialFileIds =
+                        comp.type === 'DocumentWorkspace'
+                          ? (isFocused && scenario?.sourceIds?.length ? scenario.sourceIds : comp.recordIds)
+                          : undefined;
+
+                      return (
+                        <div
+                          key={`${comp.type}-${index}`}
+                          data-testid={`live-component-${comp.type}`}
+                          className={cn(
+                            'min-w-0',
+                            isWide && 'xl:col-span-2',
+                            isFocused && 'ring-2 ring-primary/30 rounded-2xl',
+                          )}
+                        >
+                          <Component
+                            roleId={roleId}
+                            title={comp.title || entry.name}
+                            recordIds={comp.recordIds}
+                            initialFileIds={initialFileIds}
+                            scenario={isFocused ? scenario ?? undefined : undefined}
+                            onNavigate={navigateToComponent}
+                            onOpenLinkedItem={openAttentionContext}
+                            {...(comp.props ?? {})}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })()}
             </>
           ) : (
             <div className="text-center max-w-sm">

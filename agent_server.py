@@ -1,9 +1,9 @@
 """Google Antigravity SDK Generative UI backend for Catalyst Summit 2027.
 
-4-stage production GenUI pattern optimized for low latency (~2-5s) and 1 API call/click:
+4-stage production GenUI pattern optimized for low latency (~1-2s) and 1 API call/click:
   1. Deterministic role-scoped narrowing (`data_helpers.py`, <5ms, ~2-4KB packet)
-  2. Single-task pre-warmed zero-history Antigravity Agent (`model` unset -> SDK default,
-     `ThinkingLevel.LOW`, unused coding tools stripped via `CapabilitiesConfig`)
+  2. Single-task pre-warmed zero-history Antigravity Agent (`gemini-3.5-flash-lite` default,
+     `ThinkingLevel.LOW`, `policies=[deny_all, allow("finish")]`)
   3. Compact JSON layout manifest (2-4 registered components + short record IDs)
   4. Server-side validation & pass-through hydration (`validate_and_hydrate_manifest`)
 """
@@ -66,8 +66,27 @@ RULES:
 """.strip()
 
 
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
+
+
+DOC_CHAT_INSTRUCTIONS = """
+You are a concise, grounded document assistant for Catalyst Summit 2027.
+Answer the employee's question using ONLY the provided document excerpt.
+Never invent facts, names, dates, or numbers not present in the excerpt.
+If the employee asks what is in the file or for a summary, summarize the excerpt clearly in 1-3 short sentences.
+If the requested detail is not in the excerpt, briefly say what the excerpt covers and note that the requested detail isn't in this excerpt.
+Do NOT call any tools; reply in plain text under 65 words.
+""".strip()
+
+
 class AssembleRequest(BaseModel):
     person_id: str
+    question: str = Field(min_length=1, max_length=1000)
+
+
+class DocChatRequest(BaseModel):
+    document_title: str = Field(min_length=1, max_length=200)
+    document_content: str = Field(min_length=1, max_length=12000)
     question: str = Field(min_length=1, max_length=1000)
 
 
@@ -78,7 +97,8 @@ class StandbyAgentWorker:
     cross-task cancel-scope errors while giving 0ms cold start and 0 bytes of stale history.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, system_instructions: str) -> None:
+        self._system_instructions = system_instructions
         self._queue: asyncio.Queue[tuple[str, str, asyncio.Future[str]]] = asyncio.Queue()
         self._task: asyncio.Task[None] | None = None
         self._current_key: str | None = None
@@ -104,15 +124,14 @@ class StandbyAgentWorker:
             return None
 
     def _build_config(self, api_key: str) -> Any:
+        model_name = (os.environ.get("GEMINI_MODEL") or DEFAULT_MODEL).strip()
         kwargs: dict[str, Any] = {
             "api_key": api_key,
-            "system_instructions": SYSTEM_INSTRUCTIONS,
-            # Leave `model` unset by default (SDK default model); optional GEMINI_MODEL env var overrides it.
+            "system_instructions": self._system_instructions,
             "policies": [policy.deny_all(), policy.allow("finish")],
         }
-        override_model = (os.environ.get("GEMINI_MODEL") or "").strip()
-        if override_model:
-            kwargs["model"] = override_model
+        if model_name:
+            kwargs["model"] = model_name
         endpoint = self._build_endpoint()
         if endpoint is not None:
             kwargs["endpoint"] = endpoint
@@ -175,16 +194,20 @@ class StandbyAgentWorker:
                 pass
             self._task = None
 
-    async def run(self, api_key: str, prompt: str) -> dict[str, Any]:
+    async def run_text(self, api_key: str, prompt: str) -> str:
         self.start(api_key)
         loop = asyncio.get_running_loop()
         fut: asyncio.Future[str] = loop.create_future()
         await self._queue.put((api_key, prompt, fut))
-        raw_text = await asyncio.wait_for(fut, timeout=45.0)
+        return await asyncio.wait_for(fut, timeout=45.0)
+
+    async def run(self, api_key: str, prompt: str) -> dict[str, Any]:
+        raw_text = await self.run_text(api_key, prompt)
         return _extract_json(raw_text)
 
 
-worker = StandbyAgentWorker()
+worker = StandbyAgentWorker(SYSTEM_INSTRUCTIONS)
+doc_worker = StandbyAgentWorker(DOC_CHAT_INSTRUCTIONS)
 
 
 @asynccontextmanager
@@ -194,6 +217,7 @@ async def lifespan(_app: FastAPI):
         worker.start(key)
     yield
     await worker.shutdown()
+    await doc_worker.shutdown()
 
 
 app = FastAPI(title="Catalyst Summit Antigravity Agent", lifespan=lifespan)
@@ -248,6 +272,7 @@ async def health() -> dict[str, Any]:
         "connected": ANTIGRAVITY_AVAILABLE and bool(os.environ.get("GEMINI_API_KEY")),
         "sdkInstalled": ANTIGRAVITY_AVAILABLE,
         "hasApiKey": bool(os.environ.get("GEMINI_API_KEY")),
+        "model": (os.environ.get("GEMINI_MODEL") or DEFAULT_MODEL).strip(),
         "importError": ANTIGRAVITY_IMPORT_ERROR,
         "registeredCount": len(REGISTERED_COMPONENTS),
     }
@@ -311,6 +336,34 @@ async def assemble(body: AssembleRequest) -> dict[str, Any]:
             "hydrateMs": hydrate_ms,
             "totalMs": total_ms,
         },
+    }
+
+
+@app.post("/doc-chat")
+async def doc_chat(body: DocChatRequest) -> dict[str, Any]:
+    start = time.perf_counter()
+    if not ANTIGRAVITY_AVAILABLE:
+        return {"connected": False, "reason": "SDK not installed"}
+
+    api_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
+    if not api_key:
+        return {"connected": False, "reason": "GEMINI_API_KEY not set"}
+
+    prompt = (
+        f"Document: {body.document_title}\n"
+        f"Excerpt:\n{body.document_content.strip()}\n\n"
+        f"Employee question: {body.question.strip()}"
+    )
+    try:
+        answer = (await doc_worker.run_text(api_key, prompt)).strip()
+    except BaseException as exc:
+        raise _classify_error(exc) from exc
+
+    return {
+        "connected": True,
+        "answer": answer,
+        "source": body.document_title,
+        "latencyMs": round((time.perf_counter() - start) * 1000),
     }
 
 

@@ -16,6 +16,7 @@ import {
   FileSpreadsheet,
   FileText,
   Image,
+  Loader2,
   Megaphone,
   MessageSquareText,
   Minus,
@@ -24,6 +25,7 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  Sparkles,
   Users,
   Wrench,
 } from 'lucide-react';
@@ -687,19 +689,58 @@ function fileVisual(type: string) {
   if (/pdf|markdown|template|document/i.test(type)) return { Icon: FileText, className: 'bg-rose-50 text-rose-700 border-rose-200' };
   return { Icon: FileText, className: 'bg-indigo-50 text-indigo-700 border-indigo-200' };
 }
-export function ResourceExplorer({ roleId=defaultRole, title='Resource Explorer', loading, error }: Props) {
+export function ResourceExplorer({ roleId=defaultRole, title='Resource Explorer', loading, error, onNavigate }: Props) {
   const assets=useMemo(()=>authorizedAssets(roleId),[roleId]); const [query,setQuery]=useState(''); const [type,setType]=useState('all'); const [status,setStatus]=useState('all'); const [selected,setSelected]=useState<string[]>([]);
   const [showWorkspace,setShowWorkspace]=useState(false);
   useEffect(()=>{setSelected([]);setShowWorkspace(false)},[roleId]);
   const visible=assets.filter(a=>(!query||`${a.title} ${a.type} ${a.note??''} ${(a.tags??[]).join(' ')}`.toLowerCase().includes(query.toLowerCase()))&&(type==='all'||a.type===type)&&(status==='all'||a.status===status));
   const selectedWithContent=useMemo(()=>selected.filter(id=>assets.some(asset=>asset.id===id&&asset.content_path)),[selected,assets]);
   const openDocs=()=>selectedWithContent;
+  const handleChatClick=()=>{
+    const docs=openDocs();
+    if(!docs.length)return;
+    if(onNavigate){
+      onNavigate('DocumentWorkspace',{kind:'resources',title:'Document Workspace',roleId,sourceIds:docs});
+      return;
+    }
+    setShowWorkspace(v=>!v);
+  };
   return <Frame title={title} subtitle={`${assets.length} resources`} loading={loading} error={error}>
     <div className="grid gap-2 sm:grid-cols-[1fr_150px_140px]"><label className="relative"><Search className="absolute left-2.5 top-2 h-3.5 w-3.5 text-muted-foreground"/><input aria-label="Search resources" placeholder="Search resources…" value={query} onChange={e=>setQuery(e.target.value)} className={`${inputClass} w-full pl-8`}/></label><select aria-label="Filter resource type" value={type} onChange={e=>setType(e.target.value)} className={inputClass}><option value="all">All types</option>{Array.from(new Set(assets.map(a=>a.type))).map(t=><option key={t}>{t}</option>)}</select><select aria-label="Filter resource status" value={status} onChange={e=>setStatus(e.target.value)} className={inputClass}><option value="all">All statuses</option>{['current','outdated','template'].map(s=><option key={s}>{s}</option>)}</select></div>
     {visible.length===0?<div className="rounded-xl border border-dashed p-5 text-center text-xs text-muted-foreground">No matching resources.</div>:<div className="max-h-80 divide-y overflow-auto rounded-xl border">{visible.map(a=>{const {Icon,className:iconClass}=fileVisual(a.type);const isSelected=selected.includes(a.id);return <label key={a.id} className={`flex cursor-pointer items-start gap-3 p-3 transition-colors ${isSelected?'bg-secondary/40':'hover:bg-secondary/25'}`}><input type="checkbox" aria-label={`Select ${a.title}`} checked={isSelected} onChange={e=>setSelected(v=>e.target.checked?[...v,a.id]:v.filter(id=>id!==a.id))} className="mt-1 accent-primary"/><span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg border ${iconClass}`}><Icon className="h-4 w-4"/></span><span className="min-w-0 flex-1"><b className="block text-xs leading-snug">{a.title}</b><span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[10px] text-muted-foreground"><span>{a.type}</span><span>·</span><span>{a.owner??'Owner not specified'}</span><span className={`rounded-full px-2 py-0.5 font-bold capitalize ${a.status==='outdated'?'bg-rose-100 text-rose-800':a.status==='template'?'bg-violet-100 text-violet-800':'bg-emerald-100 text-emerald-800'}`}>{a.status}</span></span><span className="mt-1 block text-[10px] leading-relaxed text-muted-foreground">{a.note??'No description supplied.'}</span>{!a.content_path&&<span className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-amber-800"><AlertCircle className="h-3 w-3"/>Metadata only · no local preview</span>}</span><ArrowRight className={`mt-1 h-4 w-4 shrink-0 ${isSelected?'text-primary':'text-muted-foreground/50'}`}/></label>})}</div>}
-     <div className="flex flex-wrap items-center justify-between gap-2"><div><span className="text-xs font-semibold">{selected.length} {selected.length===1?'file':'files'} selected</span>{selected.length>0&&selectedWithContent.length===0&&<span className="ml-2 text-[10px] text-amber-800">Selected items have no local content to open.</span>}</div><button type="button" disabled={!selectedWithContent.length} onClick={()=>setShowWorkspace(v=>!v)} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition hover:bg-primary/90 disabled:opacity-40"><MessageSquareText className="h-4 w-4"/>{showWorkspace?'Close document workspace':'Chat with selected files'}<ArrowRight className="h-3.5 w-3.5"/></button></div>
-    {showWorkspace&&selected.length>0&&<DocumentWorkspace roleId={roleId} initialFileIds={openDocs()}/>}
+     <div className="flex flex-wrap items-center justify-between gap-2"><div><span className="text-xs font-semibold">{selected.length} {selected.length===1?'file':'files'} selected</span>{selected.length>0&&selectedWithContent.length===0&&<span className="ml-2 text-[10px] text-amber-800">Selected items have no local content to open.</span>}</div><button type="button" disabled={!selectedWithContent.length} onClick={handleChatClick} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-xs font-bold text-primary-foreground shadow-sm transition hover:bg-primary/90 disabled:opacity-40"><MessageSquareText className="h-4 w-4"/>{!onNavigate&&showWorkspace?'Close document workspace':'Chat with selected files'}<ArrowRight className="h-3.5 w-3.5"/></button></div>
+    {!onNavigate&&showWorkspace&&selected.length>0&&<DocumentWorkspace roleId={roleId} initialFileIds={openDocs()}/>}
   </Frame>;
+}
+
+const DOC_STOP_WORDS = new Set(['what','this','that','with','from','about','file','document','docs','does','have','which','there','their','into','your','tell','show','here','just','more','some','very','were','been','will','would','could','should','when','where','says','content','excerpt']);
+
+function localDocumentAnswer(prompt: string, content: string): { text: string; section: string } {
+  const lines = content.split(/\n+/).map(s => s.trim()).filter(Boolean);
+  const section = lines.find(s => s.startsWith('#'))?.replace(/^#+\s*/, '') || 'Excerpt';
+  const paragraphs = lines.filter(s => !s.startsWith('#'));
+  const summaryBody = paragraphs.join(' ');
+  const low = prompt.toLowerCase();
+
+  if (/\b(what is in|what's in|whats in|summary|summarize|overview|tell me about|explain|contents?|inside|say)\b/.test(low)) {
+    return { text: summaryBody || 'No excerpt text supplied.', section };
+  }
+
+  const terms = low.split(/[^a-z0-9$]+/).filter(w => w.length > 2 && !DOC_STOP_WORDS.has(w));
+  const match = paragraphs
+    .map(text => ({ text, score: terms.filter(t => text.toLowerCase().includes(t)).length }))
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score)[0];
+
+  if (match) {
+    return { text: match.text, section };
+  }
+  return {
+    text: summaryBody
+      ? `That exact detail isn't in this excerpt. Here's what it covers: ${summaryBody}`
+      : 'No matching excerpt was found in this document.',
+    section,
+  };
 }
 
 const localDocs:Record<string,string> = {
@@ -714,30 +755,56 @@ export function DocumentWorkspace({ roleId=defaultRole, title='Document Workspac
   const defaultSource=()=> {
     const preferredIds=initialFileIds?.length?initialFileIds:galleryDefaultFileIds;
     return preferredIds?.length
-    ? preferredIds.find(id=>assets.some(asset=>asset.id===id))??''
+    ? preferredIds.find(id=>assets.some(asset=>asset.id===id))??assets[0]?.id??''
     : assets[0]?.id??'';
   };
   const [source,setSource]=useState(defaultSource);
   const [question,setQuestion]=useState('');
-  const [messages,setMessages]=useState<Array<{role:'user'|'assistant';text:string;section?:string;source?:string}>>([]);
+  const [asking,setAsking]=useState(false);
+  const [messages,setMessages]=useState<Array<{role:'user'|'assistant';text:string;section?:string;source?:string;mode?:'ai'|'local'}>>([]);
   const excerptRef=useRef<HTMLPreElement>(null);
-  useEffect(()=>{setSource(defaultSource());setMessages([]);setQuestion('')},[roleId,initialFileIds,galleryDefaultFileIds,assets]);
+  const preferredKey = (initialFileIds?.length ? initialFileIds : galleryDefaultFileIds)?.join(',') ?? '';
+  useEffect(()=>{setSource(defaultSource());setMessages([]);setQuestion('')},[roleId,preferredKey,assets]);
   const asset=assets.find(a=>a.id===source); const content=asset?localDocs[asset.content_path]??'':'';
-  const ask=(event:FormEvent<HTMLFormElement>)=>{
+  const ask=async (event:FormEvent<HTMLFormElement>)=>{
     event.preventDefault();
     const prompt=question.trim();
-    if(!prompt||!asset)return;
-    const terms=prompt.toLowerCase().split(/[^a-z0-9$]+/).filter(w=>w.length>2);
-    const lines=content.split(/\n+/).map(s=>s.trim()).filter(Boolean);
-    const heading=lines.find(s=>s.startsWith('#'))?.replace(/^#+\s*/,'')||'Excerpt';
-    const paragraphs=lines.filter(s=>!s.startsWith('#'));
-    const match=paragraphs.map(text=>({text,score:terms.filter(t=>text.toLowerCase().includes(t)).length})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score)[0];
+    if(!prompt||!asset||asking)return;
+    setQuestion('');
+    setMessages(prev=>[...prev,{role:'user',text:prompt}]);
+    setAsking(true);
+
+    try {
+      const res = await fetch('/api/workspace/doc-chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          document_title: asset.title,
+          document_content: content,
+          question: prompt,
+        }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { connected?: boolean; answer?: string };
+        if (data.connected && data.answer) {
+          setMessages(prev=>[
+            ...prev,
+            {role:'assistant',text:data.answer!,source:asset.title,mode:'ai'},
+          ]);
+          return;
+        }
+      }
+    } catch {
+      // fall back to local excerpt search below
+    } finally {
+      setAsking(false);
+    }
+
+    const fallback = localDocumentAnswer(prompt, content);
     setMessages(prev=>[
       ...prev,
-      {role:'user',text:prompt},
-      {role:'assistant',text:match?.text??'No matching excerpt was found in this document.',section:heading,source:asset.title},
+      {role:'assistant',text:fallback.text,section:fallback.section,source:asset.title,mode:'local'},
     ]);
-    setQuestion('');
   };
   return <Frame title={title} subtitle="Ask questions about available documents." loading={loading} error={error}>
     {assets.length===0?<div className="rounded-xl border border-dashed p-5 text-center text-xs text-muted-foreground">No documents available for your role.</div>:!source||!asset?<div className="rounded-xl border border-dashed p-5 text-center text-xs text-muted-foreground">The selected resources have metadata only; no document content is available to open.</div>:<>
@@ -753,9 +820,10 @@ export function DocumentWorkspace({ roleId=defaultRole, title='Document Workspac
         <section className="flex min-h-[320px] min-w-0 flex-col overflow-hidden rounded-xl border bg-card">
           <header className="flex items-center justify-between gap-2 border-b bg-background/70 px-4 py-3"><div><h4 className="text-xs font-bold">Chat with documents</h4><p className="mt-0.5 text-[10px] text-muted-foreground">{messages.filter(message=>message.role==='user').length} questions</p></div><MessageSquareText className="h-4 w-4 text-primary"/></header>
           <div role="log" aria-label="Document conversation" className="flex-1 space-y-3 overflow-auto bg-secondary/15 p-4">
-            {messages.length===0?<div className="grid min-h-48 place-items-center text-center"><p className="max-w-xs text-xs text-muted-foreground">Ask about the selected document excerpt.</p></div>:messages.map((message,index)=>message.role==='user'?<div key={`${index}-${message.role}`} className="ml-auto max-w-[88%] rounded-2xl rounded-br-sm bg-primary px-3.5 py-2.5 text-xs leading-relaxed text-primary-foreground">{message.text}</div>:<div key={`${index}-${message.role}`} className="flex max-w-[94%] items-start gap-2"><span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-violet-100 text-violet-700"><MessageSquareText className="h-3.5 w-3.5"/></span><div className="min-w-0 rounded-2xl rounded-tl-sm border bg-card p-3 text-xs leading-relaxed"><p>{message.text}</p><div className="mt-2 flex items-start gap-1.5 border-t pt-2 text-[10px] text-primary"><FileText className="mt-0.5 h-3 w-3 shrink-0"/><span>Source: {message.source} · Section: {message.section}</span></div></div></div>)}
+            {messages.length===0?<div className="grid min-h-48 place-items-center text-center"><p className="max-w-xs text-xs text-muted-foreground">Ask anything about the selected document excerpt.</p></div>:messages.map((message,index)=>message.role==='user'?<div key={`${index}-${message.role}`} className="ml-auto max-w-[88%] rounded-2xl rounded-br-sm bg-primary px-3.5 py-2.5 text-xs leading-relaxed text-primary-foreground">{message.text}</div>:<div key={`${index}-${message.role}`} className="flex max-w-[94%] items-start gap-2"><span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-violet-100 text-violet-700">{message.mode==='ai'?<Sparkles className="h-3.5 w-3.5"/>:<MessageSquareText className="h-3.5 w-3.5"/>}</span><div className="min-w-0 rounded-2xl rounded-tl-sm border bg-card p-3 text-xs leading-relaxed"><p>{message.text}</p><div className="mt-2 flex items-start gap-1.5 border-t pt-2 text-[10px] text-primary"><FileText className="mt-0.5 h-3 w-3 shrink-0"/><span>{message.mode==='ai'?'AI answer':'Excerpt match'} · Source: {message.source}{message.section?` · Section: ${message.section}`:''}</span></div></div></div>)}
+            {asking&&<div className="flex items-center gap-2 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin text-primary"/><span>Reading document excerpt…</span></div>}
           </div>
-          <form onSubmit={ask} className="flex gap-2 border-t bg-card p-3"><input aria-label="Ask a follow-up question" value={question} onChange={e=>setQuestion(e.target.value)} placeholder="Ask about this excerpt…" className={`${inputClass} min-w-0 flex-1`} /><button type="submit" disabled={!question.trim()} aria-label="Ask question" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground transition hover:bg-primary/90 disabled:opacity-40"><ArrowRight className="h-4 w-4"/></button></form>
+          <form onSubmit={e=>{void ask(e);}} className="flex gap-2 border-t bg-card p-3"><input aria-label="Ask a follow-up question" value={question} onChange={e=>setQuestion(e.target.value)} disabled={asking} placeholder="Ask about this excerpt…" className={`${inputClass} min-w-0 flex-1`} /><button type="submit" disabled={!question.trim()||asking} aria-label="Ask question" className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground transition hover:bg-primary/90 disabled:opacity-40">{asking?<Loader2 className="h-4 w-4 animate-spin"/>:<ArrowRight className="h-4 w-4"/>}</button></form>
         </section>
       </div>
     </>}
