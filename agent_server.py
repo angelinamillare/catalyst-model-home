@@ -1,9 +1,9 @@
 """Google Antigravity SDK Generative UI backend for Catalyst Summit 2027.
 
 4-stage production GenUI pattern optimized for low latency (~2-5s) and 1 API call/click:
-  1. Deterministic role-scoped narrowing (`data_helpers.py`, <5ms, ~2KB packet)
-  2. Pre-warmed zero-history Antigravity Agent (`model` unset -> SDK default, `ThinkingLevel.LOW`,
-     unused coding tools stripped via `CapabilitiesConfig`, native Pydantic `response_schema`)
+  1. Deterministic role-scoped narrowing (`data_helpers.py`, <5ms, ~2-4KB packet)
+  2. Single-task pre-warmed zero-history Antigravity Agent (`model` unset -> SDK default,
+     `ThinkingLevel.LOW`, unused coding tools stripped via `CapabilitiesConfig`)
   3. Compact JSON layout manifest (2-4 registered components + short record IDs)
   4. Server-side validation & pass-through hydration (`validate_and_hydrate_manifest`)
 """
@@ -36,17 +36,6 @@ except Exception as exc:  # pragma: no cover - surfaced via /health
     ANTIGRAVITY_IMPORT_ERROR = str(exc)
 
 
-class ComponentSelection(BaseModel):
-    type: str = Field(description="Exact component ID from the 13 registered components")
-    title: str = Field(description="Short contextual card title (3-6 words)")
-    recordIds: list[str] = Field(default_factory=list, description="Matching short IDs from the provided data")
-
-
-class WorkspaceManifest(BaseModel):
-    summary: str = Field(description="Crisp 1-2 sentence bottom-line answer using exact numbers from the data")
-    components: list[ComponentSelection] = Field(min_length=2, max_length=4)
-
-
 SYSTEM_INSTRUCTIONS = """
 You are the Catalyst Summit 2027 Generative UI layout brain.
 Given an employee's role, narrowed data, and question, pick 2 to 4 UI components and write a crisp 1-2 sentence bottom-line summary.
@@ -67,11 +56,13 @@ REGISTERED COMPONENTS (exact `type` values):
 - ActionComposer: draft Tier-2 Decision Records, Tier-3 Trade-Off Memos, Sponsor Counteroffers, Speaker Follow-ups.
 
 RULES:
+- Return ONLY a single valid JSON object. No markdown fences, no commentary.
 - Pick 2 to 4 distinct components tailored specifically to the question (never dump all 13).
 - Respect the employee's scope (`vp_sponsor` = `all`; others = `assigned`).
 - Keep `summary` under 35 words with exact numbers from the data.
 - Put matching short IDs in `recordIds` (e.g. `["vp_sponsor","rachel","brian"]` for PeopleFinder, `["file_travel_policy"]` for DocumentWorkspace).
-- Do NOT call any tools; answer directly in one turn matching the JSON schema.
+- Do NOT call any tools; reply directly with JSON in this exact shape:
+{"summary":"...","components":[{"type":"...","title":"...","recordIds":[]}]}
 """.strip()
 
 
@@ -80,18 +71,17 @@ class AssembleRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
 
 
-class StandbyAgentPool:
-    """Keeps 1 fresh zero-history Antigravity Agent pre-warmed in the background.
+class StandbyAgentWorker:
+    """Dedicated single-task background worker that always keeps 1 fresh zero-history Agent warm.
 
-    Gives 0ms cold-start latency AND 0 bytes of accumulated history (no token snowballing,
-    no cross-role bleed, and no timeouts after multiple clicks).
+    Entering and exiting `async with Agent(config)` inside the same task avoids anyio
+    cross-task cancel-scope errors while giving 0ms cold start and 0 bytes of stale history.
     """
 
     def __init__(self) -> None:
-        self._lock = asyncio.Lock()
-        self._standby: Any = None
-        self._standby_key: str | None = None
-        self._warming: asyncio.Task[None] | None = None
+        self._queue: asyncio.Queue[tuple[str, str, asyncio.Future[str]]] = asyncio.Queue()
+        self._task: asyncio.Task[None] | None = None
+        self._current_key: str | None = None
 
     def _build_endpoint(self) -> Any:
         opts_kwargs: dict[str, Any] = {}
@@ -114,7 +104,7 @@ class StandbyAgentPool:
     def _build_retry_config(self) -> Any:
         try:
             return types.RetryConfig(
-                api_retry=types.ModelAPIRetryConfig(max_retries=1, initial_sleep_duration_ms=400),
+                api_retry=types.ModelAPIRetryConfig(max_retries=2, initial_sleep_duration_ms=700),
                 model_output_retry=types.ModelOutputRetryConfig(max_retries=1),
             )
         except Exception:
@@ -137,7 +127,6 @@ class StandbyAgentPool:
         kwargs: dict[str, Any] = {
             "api_key": api_key,
             "system_instructions": SYSTEM_INSTRUCTIONS,
-            "response_schema": WorkspaceManifest,
             # IMPORTANT: Leave `model` unset so the SDK automatically uses its default model.
             "policies": [policy.deny_all(), policy.allow("finish")],
         }
@@ -154,90 +143,77 @@ class StandbyAgentPool:
             kwargs["budget_config"] = types.BudgetConfig(max_model_calls=2, max_tool_calls=1)
         return LocalAgentConfig(**kwargs)
 
-    async def _close_agent(self, agent: Any) -> None:
-        if agent is not None:
+    async def _worker_loop(self, initial_key: str) -> None:
+        key = initial_key
+        while True:
+            config = self._build_config(key)
             try:
-                await agent.__aexit__(None, None, None)
-            except Exception:
-                pass
+                async with Agent(config) as agent:
+                    req_key, prompt, fut = await self._queue.get()
+                    if req_key != key:
+                        # API key changed at runtime; re-queue on a fresh agent with the new key
+                        key = req_key
+                        await self._queue.put((req_key, prompt, fut))
+                        continue
+                    if fut.cancelled():
+                        continue
+                    try:
+                        response = await asyncio.wait_for(agent.chat(prompt), timeout=35.0)
+                        text = await asyncio.wait_for(response.text(), timeout=20.0)
+                        if not fut.done():
+                            fut.set_result(text)
+                    except BaseException as exc:
+                        if isinstance(exc, asyncio.CancelledError) and fut.cancelled():
+                            raise
+                        if not fut.done():
+                            fut.set_exception(exc if isinstance(exc, Exception) else RuntimeError(str(exc)))
+            except asyncio.CancelledError:
+                return
+            except Exception as exc:
+                # If agent startup itself fails, fail the next queued request cleanly instead of looping silently
+                try:
+                    req_key, _prompt, fut = await asyncio.wait_for(self._queue.get(), timeout=2.0)
+                    key = req_key
+                    if not fut.done():
+                        fut.set_exception(exc)
+                except asyncio.TimeoutError:
+                    await asyncio.sleep(1.0)
 
-    async def _warm_one(self, api_key: str) -> None:
+    def start(self, api_key: str) -> None:
         if not ANTIGRAVITY_AVAILABLE or not api_key:
             return
-        try:
-            config = self._build_config(api_key)
-            agent = Agent(config)
-            await agent.__aenter__()
-            async with self._lock:
-                if self._standby is None:
-                    self._standby = agent
-                    self._standby_key = api_key
-                else:
-                    await self._close_agent(agent)
-        except Exception:
-            pass
-
-    def schedule_warm(self, api_key: str) -> None:
-        if not ANTIGRAVITY_AVAILABLE or not api_key:
-            return
-        if self._warming is None or self._warming.done():
-            self._warming = asyncio.create_task(self._warm_one(api_key))
+        if self._task is None or self._task.done():
+            self._current_key = api_key
+            self._task = asyncio.create_task(self._worker_loop(api_key))
 
     async def shutdown(self) -> None:
-        if self._warming and not self._warming.done():
-            self._warming.cancel()
-        async with self._lock:
-            await self._close_agent(self._standby)
-            self._standby = None
-
-    async def run(self, api_key: str, prompt: str) -> dict[str, Any]:
-        # Wait briefly if a background warm-up is almost finished
-        if self._warming and not self._warming.done():
+        if self._task and not self._task.done():
+            self._task.cancel()
             try:
-                await asyncio.wait_for(asyncio.shield(self._warming), timeout=3.0)
+                await self._task
             except Exception:
                 pass
+            self._task = None
 
-        agent = None
-        async with self._lock:
-            if self._standby is not None and self._standby_key == api_key:
-                agent = self._standby
-                self._standby = None
-                self._standby_key = None
-
-        if agent is None:
-            config = self._build_config(api_key)
-            agent = Agent(config)
-            await agent.__aenter__()
-
-        try:
-            response = await asyncio.wait_for(agent.chat(prompt), timeout=35.0)
-            data = None
-            if hasattr(response, "structured_output"):
-                try:
-                    data = await asyncio.wait_for(response.structured_output(), timeout=10.0)
-                except Exception:
-                    data = None
-            if isinstance(data, dict) and data.get("components"):
-                return data
-            raw_text = await asyncio.wait_for(response.text(), timeout=10.0)
-            return _extract_json(raw_text)
-        finally:
-            # Close used agent and immediately warm a fresh zero-history standby in background
-            asyncio.create_task(self._close_agent(agent))
-            self.schedule_warm(api_key)
+    async def run(self, api_key: str, prompt: str) -> dict[str, Any]:
+        self.start(api_key)
+        loop = asyncio.get_running_loop()
+        fut: asyncio.Future[str] = loop.create_future()
+        await self._queue.put((api_key, prompt, fut))
+        raw_text = await asyncio.wait_for(fut, timeout=45.0)
+        return _extract_json(raw_text)
 
 
-pool = StandbyAgentPool()
+worker = StandbyAgentWorker()
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     key = (os.environ.get("GEMINI_API_KEY") or "").strip()
     if key:
-        pool.schedule_warm(key)
+        worker.start(key)
     yield
-    await pool.shutdown()
+    await worker.shutdown()
 
 
 app = FastAPI(title="Catalyst Summit Antigravity Agent", lifespan=lifespan)
@@ -259,7 +235,7 @@ def _extract_json(raw_text: str) -> dict[str, Any]:
     return json.loads(match.group(0))
 
 
-def _classify_error(exc: Exception) -> HTTPException:
+def _classify_error(exc: BaseException) -> HTTPException:
     msg = str(exc)
     low = msg.lower()
     if "429" in msg or "quota" in low or "resource_exhausted" in low or "rate limit" in low:
@@ -267,10 +243,15 @@ def _classify_error(exc: Exception) -> HTTPException:
             status_code=429,
             detail="Gemini API rate limit or free-tier quota reached. Wait 30–60 seconds or switch to a key in a new Google AI Studio project.",
         )
-    if isinstance(exc, asyncio.TimeoutError) or "timeout" in low:
+    if "503" in msg or "unavailable" in low or "high demand" in low:
+        return HTTPException(
+            status_code=503,
+            detail="Gemini is briefly experiencing high demand (503). Wait 10–15 seconds and click Ask again.",
+        )
+    if isinstance(exc, (asyncio.TimeoutError, TimeoutError)) or "timeout" in low:
         return HTTPException(
             status_code=504,
-            detail="The Antigravity agent took too long to respond. Please try clicking Ask again.",
+            detail="The Antigravity agent took too long to respond. Please click Ask again.",
         )
     if "api key" in low or "unauthenticated" in low or "401" in msg or "403" in msg:
         return HTTPException(
@@ -313,6 +294,8 @@ async def assemble(body: AssembleRequest) -> dict[str, Any]:
         narrowed = get_role_context(body.person_id, body.question)
     except ValueError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Data narrowing error: {exc}") from exc
 
     prompt = (
         f"Employee: {narrowed['role']['display_name']} ({body.person_id}, scope={narrowed['scope']})\n"
@@ -322,14 +305,18 @@ async def assemble(body: AssembleRequest) -> dict[str, Any]:
 
     layout_start = time.perf_counter()
     try:
-        raw_manifest = await pool.run(api_key, prompt)
+        raw_manifest = await worker.run(api_key, prompt)
     except HTTPException:
         raise
-    except Exception as exc:
+    except BaseException as exc:
         raise _classify_error(exc) from exc
     layout_ms = round((time.perf_counter() - layout_start) * 1000)
 
-    hydrated, hydrate_ms = validate_and_hydrate_manifest(raw_manifest, body.person_id)
+    try:
+        hydrated, hydrate_ms = validate_and_hydrate_manifest(raw_manifest, body.person_id)
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Manifest validation error: {exc}") from exc
+
     total_ms = round((time.perf_counter() - total_start) * 1000)
 
     return {
